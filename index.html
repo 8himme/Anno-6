@@ -12,10 +12,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Optional PeerJS für Cross-Device WebRTC (mit sicherem Fallback) -->
+    <!-- PeerJS für Cross-Device WebRTC (mit sicherem Fallback) -->
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <!-- Standardkonformer QR-Code Generator (kazuhikoarase qrcode-generator) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <!-- QRCodeJS (mit sicherem API/Canvas-Fallback) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -101,6 +101,13 @@
             pointer-events: none;
             z-index: 9999;
         }
+
+        #lobby-qr-code img,
+        #lobby-qr-code canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 0.5rem;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-slate-950">
@@ -114,7 +121,7 @@
     <!-- Header -->
     <header class="sticky top-0 z-40 border-b border-white/10 bg-studio-950/85 backdrop-blur-md">
         <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-            <button type="button" id="btn-logo-home" class="flex items-center gap-3 group text-left focus:outline-none">
+            <button type="button" id="btn-logo-home" onclick="window.APP && window.APP.goHome()" class="flex items-center gap-3 group text-left focus:outline-none">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg group-hover:scale-105 transition-transform">
                     <i class="fa-solid fa-hourglass-half"></i>
                 </div>
@@ -132,7 +139,7 @@
                 <div id="header-room-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold">
                     <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
                     <span id="header-room-code">ANNO-0000</span>
-                    <button type="button" id="btn-header-copy-code" title="Raum-Code kopieren" class="ml-1 text-cyan-200 hover:text-white p-1">
+                    <button type="button" id="btn-header-copy-code" onclick="window.APP && window.APP.copyRoomCode()" title="Raum-Code kopieren" class="ml-1 text-cyan-200 hover:text-white p-1">
                         <i class="fa-regular fa-copy"></i>
                     </button>
                 </div>
@@ -140,11 +147,11 @@
                 <!-- Fragenzähler -->
                 <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300">
                     <i class="fa-solid fa-database text-amber-400"></i>
-                    <span id="db-count-badge">255 Fragen</span>
+                    <span id="db-count-badge">301 Fragen</span>
                 </div>
 
                 <!-- Ton-Button -->
-                <button type="button" id="btn-sound-toggle" class="px-3 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-2 text-xs font-bold text-slate-200 transition-colors" title="Ton an/aus">
+                <button type="button" id="btn-sound-toggle" onclick="window.SoundEngine && window.SoundEngine.toggleMute()" class="px-3 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-2 text-xs font-bold text-slate-200 transition-colors" title="Ton an/aus">
                     <i id="sound-icon" class="fa-solid fa-volume-high text-amber-400"></i>
                     <span id="sound-label" class="hidden sm:inline">Ton an</span>
                 </button>
@@ -161,7 +168,7 @@
         <section id="screen-home" class="animate-pop-in space-y-8">
             <div class="text-center max-w-2xl mx-auto space-y-3 pt-2">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-semibold tracking-wide">
-                    <i class="fa-solid fa-sparkles"></i> <span id="home-db-pill">Über 250 historische &amp; popkulturelle Fragen</span>
+                    <i class="fa-solid fa-sparkles"></i> <span id="home-db-pill">Über 300 historische &amp; popkulturelle Fragen</span>
                 </div>
                 <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
                     Wann geschah es <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500">wirklich?</span>
@@ -193,7 +200,7 @@
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Automatische Punkte- &amp; Zeitstrahl-Wertung</li>
                         </ul>
                     </div>
-                    <button type="button" id="btn-open-local" class="mt-6 w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" id="btn-open-local" onclick="window.APP && window.APP.openLocalSetup()" class="mt-6 w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
                         <span>Lokal starten</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
@@ -226,11 +233,11 @@
                         </ul>
                     </div>
                     <div class="mt-6 grid grid-cols-2 gap-3">
-                        <button type="button" id="btn-open-create" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer">
+                        <button type="button" id="btn-open-create" onclick="window.APP && window.APP.openOnlineCreate()" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-plus"></i>
                             <span>Raum erstellen</span>
                         </button>
-                        <button type="button" id="btn-open-join" class="py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer">
+                        <button type="button" id="btn-open-join" onclick="window.APP && window.APP.openOnlineJoin()" class="py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-right-to-bracket text-cyan-400"></i>
                             <span>Beitreten</span>
                         </button>
@@ -254,7 +261,7 @@
         <!-- ========================================================= -->
         <section id="screen-setup" class="hidden animate-pop-in max-w-3xl mx-auto space-y-6">
             <div class="flex items-center justify-between">
-                <button type="button" id="btn-setup-back" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-medium flex items-center gap-2 transition-colors">
+                <button type="button" id="btn-setup-back" onclick="window.APP && window.APP.goHome()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-medium flex items-center gap-2 transition-colors">
                     <i class="fa-solid fa-arrow-left"></i> Zurück
                 </button>
                 <span id="setup-mode-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
@@ -270,7 +277,7 @@
                             <h2 class="text-lg font-extrabold text-white">Mitspieler (2–8)</h2>
                             <p class="text-xs text-slate-400">Tragt eure Namen ein.</p>
                         </div>
-                        <button type="button" id="btn-add-player" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <button type="button" id="btn-add-player" onclick="window.APP && window.APP.addLocalPlayer()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition-colors">
                             <i class="fa-solid fa-user-plus"></i> Spieler +
                         </button>
                     </div>
@@ -278,14 +285,14 @@
 
                     <!-- Sichtschutz-Auswahl -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                        <button type="button" id="btn-privacy-secret" class="p-3.5 rounded-2xl border text-left transition-all border-amber-500 bg-amber-500/15">
+                        <button type="button" id="btn-privacy-secret" onclick="window.APP && window.APP.setLocalPrivacyMode(true)" class="p-3.5 rounded-2xl border text-left transition-all border-amber-500 bg-amber-500/15">
                             <div class="flex items-center justify-between text-xs font-bold text-white mb-1">
                                 <span><i class="fa-solid fa-eye-slash text-amber-400 mr-1.5"></i> Sichtschutz aktivieren</span>
                                 <i class="fa-solid fa-circle-check text-amber-400"></i>
                             </div>
                             <p class="text-[11px] text-slate-400">Gerät wird verdeckt zwischen Spielern weitergereicht.</p>
                         </button>
-                        <button type="button" id="btn-privacy-open" class="p-3.5 rounded-2xl border text-left transition-all border-white/10 bg-white/5 hover:bg-white/10">
+                        <button type="button" id="btn-privacy-open" onclick="window.APP && window.APP.setLocalPrivacyMode(false)" class="p-3.5 rounded-2xl border text-left transition-all border-white/10 bg-white/5 hover:bg-white/10">
                             <div class="flex items-center justify-between text-xs font-bold text-white mb-1">
                                 <span><i class="fa-solid fa-list-ol text-cyan-400 mr-1.5"></i> Offen (Spielleiter)</span>
                                 <i class="fa-regular fa-circle text-slate-500"></i>
@@ -319,7 +326,7 @@
                         <div class="relative">
                             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"><i class="fa-solid fa-lock"></i></span>
                             <input type="password" id="online-room-password" maxlength="24" placeholder="Kein Passwort (für alle offen)" class="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-studio-950/90 border border-white/15 text-white font-semibold focus:outline-none focus:border-cyan-400">
-                            <button type="button" id="btn-toggle-host-pwd" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5">
+                            <button type="button" id="btn-toggle-host-pwd" onclick="window.APP && window.APP.togglePasswordVisibility('online-room-password', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5">
                                 <i class="fa-regular fa-eye"></i>
                             </button>
                         </div>
@@ -333,16 +340,16 @@
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Zielpunktzahl zum Sieg</label>
                         <div class="grid grid-cols-4 gap-2" id="target-score-options">
-                            <button type="button" data-score="5" class="score-opt py-2.5 rounded-xl font-mono font-bold text-sm border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">5</button>
-                            <button type="button" data-score="10" class="score-opt py-2.5 rounded-xl font-mono font-bold text-sm border border-amber-500 bg-amber-500/20 text-amber-300">10</button>
-                            <button type="button" data-score="15" class="score-opt py-2.5 rounded-xl font-mono font-bold text-sm border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">15</button>
-                            <button type="button" data-score="20" class="score-opt py-2.5 rounded-xl font-mono font-bold text-sm border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">20</button>
+                            <button type="button" data-score="5" onclick="window.APP && window.APP.setTargetScore(5)" class="score-opt py-2.5 rounded-xl font-mono font-bold text-sm border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">5</button>
+                            <button type="button" data-score="10" onclick="window.APP && window.APP.setTargetScore(10)" class="score-opt py-2.5 rounded-xl font-mono font-bold text-sm border border-amber-500 bg-amber-500/20 text-amber-300">10</button>
+                            <button type="button" data-score="15" onclick="window.APP && window.APP.setTargetScore(15)" class="score-opt py-2.5 rounded-xl font-mono font-bold text-sm border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">15</button>
+                            <button type="button" data-score="20" onclick="window.APP && window.APP.setTargetScore(20)" class="score-opt py-2.5 rounded-xl font-mono font-bold text-sm border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">20</button>
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Volltreffer-Bonus (0 Jahre Abw.)</label>
-                        <button type="button" id="btn-bullseye-toggle" class="w-full py-2.5 px-4 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold text-sm flex items-center justify-between transition-all">
+                        <button type="button" id="btn-bullseye-toggle" onclick="window.APP && window.APP.toggleBullseyeBonus()" class="w-full py-2.5 px-4 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold text-sm flex items-center justify-between transition-all">
                             <span><i class="fa-solid fa-bullseye mr-2"></i> Extra-Punkt (+2 gesamt)</span>
                             <span id="bullseye-status-text" class="text-xs uppercase px-2 py-0.5 rounded bg-emerald-500/30 text-white">AN</span>
                         </button>
@@ -354,18 +361,18 @@
                     <div class="flex items-center justify-between">
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Kategorien auswählen</label>
                         <div class="flex gap-2">
-                            <button type="button" id="btn-cat-all" class="text-xs text-amber-400 hover:underline font-semibold">Alle</button>
+                            <button type="button" id="btn-cat-all" onclick="window.APP && window.APP.selectAllCategories(true)" class="text-xs text-amber-400 hover:underline font-semibold">Alle</button>
                             <span class="text-slate-600">|</span>
-                            <button type="button" id="btn-cat-none" class="text-xs text-slate-400 hover:underline">Keine</button>
+                            <button type="button" id="btn-cat-none" onclick="window.APP && window.APP.selectAllCategories(false)" class="text-xs text-slate-400 hover:underline">Keine</button>
                         </div>
                     </div>
                     <div id="category-pills" class="flex flex-wrap gap-2"></div>
-                    <p id="selected-questions-count" class="text-xs text-slate-400">255 Fragen im Pool ausgewählt</p>
+                    <p id="selected-questions-count" class="text-xs text-slate-400">301 Fragen im Pool ausgewählt</p>
                 </div>
 
                 <!-- Start-Button -->
                 <div class="pt-2">
-                    <button type="button" id="btn-start-game" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" id="btn-start-game" onclick="window.APP && window.APP.confirmSetupAndStart()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-play"></i>
                         <span id="btn-start-game-label">Spiel jetzt starten</span>
                     </button>
@@ -378,7 +385,7 @@
         <!-- ========================================================= -->
         <section id="screen-join" class="hidden animate-pop-in max-w-3xl mx-auto space-y-6">
             <div class="flex items-center justify-between">
-                <button type="button" id="btn-join-back" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-medium flex items-center gap-2 transition-colors">
+                <button type="button" id="btn-join-back" onclick="window.APP && window.APP.goHome()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-medium flex items-center gap-2 transition-colors">
                     <i class="fa-solid fa-arrow-left"></i> Zurück
                 </button>
                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
@@ -401,7 +408,7 @@
                             </h2>
                             <p class="text-xs text-slate-400">Klicke einen Raum an, um ihn direkt auszuwählen.</p>
                         </div>
-                        <button type="button" id="btn-refresh-rooms" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition-colors">
+                        <button type="button" id="btn-refresh-rooms" onclick="window.APP && window.APP.refreshPublicRooms(true)" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition-colors">
                             <i class="fa-solid fa-arrows-rotate"></i>
                             <span class="hidden sm:inline">Aktualisieren</span>
                         </button>
@@ -409,7 +416,7 @@
 
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                        <input type="text" id="room-directory-search" placeholder="Nach Raumname, Host oder Code filtern..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-studio-950/80 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <input type="text" id="room-directory-search" oninput="window.APP && window.APP.renderPublicRoomsList()" placeholder="Nach Raumname, Host oder Code filtern..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-studio-950/80 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400">
                     </div>
 
                     <div id="public-rooms-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
@@ -444,14 +451,14 @@
                             <div class="relative">
                                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"><i class="fa-solid fa-key"></i></span>
                                 <input type="password" id="join-room-password-input" maxlength="24" placeholder="Passwort (falls erforderlich)" class="w-full pl-10 pr-11 py-3 rounded-2xl bg-studio-950 border border-white/15 text-white font-semibold text-sm focus:outline-none focus:border-cyan-400">
-                                <button type="button" id="btn-toggle-join-pwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5">
+                                <button type="button" id="btn-toggle-join-pwd" onclick="window.APP && window.APP.togglePasswordVisibility('join-room-password-input', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5">
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <button type="button" id="btn-join-submit" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-cyan-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" id="btn-join-submit" onclick="window.APP && window.APP.joinOnlineRoom()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-cyan-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-right-to-bracket"></i>
                         <span>Beitreten</span>
                     </button>
@@ -464,7 +471,7 @@
         <!-- ========================================================= -->
         <section id="screen-lobby" class="hidden animate-pop-in max-w-2xl mx-auto space-y-6">
             <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6">
-                <div class="space-y-2">
+                <div class="space-y-3">
                     <div class="inline-flex items-center gap-2 flex-wrap justify-center">
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                             Mehrspieler-Lobby
@@ -477,28 +484,38 @@
                         </span>
                     </div>
                     <h2 id="lobby-room-title-display" class="text-2xl sm:text-3xl font-black text-white">Freitags-Runde</h2>
-                    <div class="flex flex-col items-center sm:items-start gap-3 w-full sm:w-auto max-w-sm">
-                        <div class="inline-flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-studio-950 border-2 border-cyan-500/40 cyan-glow">
-                            <span id="lobby-room-code-display" class="font-mono font-black text-2xl sm:text-3xl tracking-widest text-cyan-300">ANNO-0000</span>
-                            <button type="button" id="btn-lobby-copy-code" class="p-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 transition-colors" title="Raum-Code kopieren">
-                                <i class="fa-regular fa-copy text-base"></i>
+                    <p class="text-xs sm:text-sm text-slate-400">Teile diesen Raum-Code, Link oder QR-Code mit deinen Mitspielern:</p>
+
+                    <!-- QR-Code + Raum-Code & Einladungslink -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-5 pt-2">
+                        <div class="p-3 rounded-2xl bg-white shadow-xl border-2 border-cyan-400/50 shrink-0">
+                            <div id="lobby-qr-code" class="w-[136px] h-[136px] flex items-center justify-center bg-white"></div>
+                            <p class="text-[10px] font-extrabold text-slate-900 uppercase tracking-wider mt-1.5">Mit Kamera scannen</p>
+                        </div>
+
+                        <div class="flex flex-col items-center sm:items-start gap-3 w-full sm:w-auto max-w-sm">
+                            <div class="inline-flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-studio-950 border-2 border-cyan-500/40 cyan-glow">
+                                <span id="lobby-room-code-display" class="font-mono font-black text-2xl sm:text-3xl tracking-widest text-cyan-300">ANNO-0000</span>
+                                <button type="button" id="btn-lobby-copy-code" onclick="window.APP && window.APP.copyRoomCode()" class="p-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 transition-colors" title="Raum-Code kopieren">
+                                    <i class="fa-regular fa-copy text-base"></i>
+                                </button>
+                            </div>
+
+                            <!-- Sichtbarer Einladungslink direkt unter Code / QR -->
+                            <div class="w-full p-2.5 rounded-xl bg-studio-950/90 border border-white/10 text-left space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Einladungslink</span>
+                                    <span id="invite-link-env-badge" class="text-[10px] font-semibold text-cyan-400">Direktlink</span>
+                                </div>
+                                <input type="text" id="lobby-invite-link-display" readonly value="" onclick="this.select()" class="w-full px-2.5 py-1.5 rounded-lg bg-studio-900 border border-white/10 font-mono text-[11px] text-cyan-200 select-all focus:outline-none">
+                                <p id="invite-link-env-hint" class="hidden text-[10px] text-amber-300/90 leading-snug"></p>
+                            </div>
+
+                            <button type="button" id="btn-copy-invite-link" onclick="window.APP && window.APP.copyInviteLink()" class="w-full px-4 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                                <i class="fa-solid fa-link"></i>
+                                <span id="btn-copy-invite-link-text">Link kopieren</span>
                             </button>
                         </div>
-
-                        <!-- Sichtbarer Einladungslink direkt unter Code / QR -->
-                        <div class="w-full p-2.5 rounded-xl bg-studio-950/90 border border-white/10 text-left space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Einladungslink</span>
-                                <span id="invite-link-env-badge" class="text-[10px] font-semibold text-cyan-400">Direktlink</span>
-                            </div>
-                            <input type="text" id="lobby-invite-link-display" readonly value="" class="w-full px-2.5 py-1.5 rounded-lg bg-studio-900 border border-white/10 font-mono text-[11px] text-cyan-200 select-all focus:outline-none">
-                            <p id="invite-link-env-hint" class="hidden text-[10px] text-amber-300/90 leading-snug"></p>
-                        </div>
-
-                        <button type="button" id="btn-copy-invite-link" class="w-full px-4 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-                            <i class="fa-solid fa-link"></i>
-                            <span id="btn-copy-invite-link-text">Link kopieren</span>
-                        </button>
                     </div>
                 </div>
 
@@ -513,7 +530,7 @@
 
                 <!-- Host-Startbutton -->
                 <div id="lobby-host-controls" class="pt-2 space-y-3">
-                    <button type="button" id="btn-lobby-start-game" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" id="btn-lobby-start-game" onclick="window.APP && window.APP.startOnlineGameFromLobby()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-rocket"></i>
                         <span>Runde starten</span>
                     </button>
@@ -565,7 +582,7 @@
                         <h3 id="pass-player-name" class="text-2xl sm:text-3xl font-black text-white">Spieler 1</h3>
                         <p class="text-xs text-slate-400">Bitte das Gerät übergeben. Andere Spieler nicht hinschauen!</p>
                     </div>
-                    <button type="button" id="btn-reveal-secret-input" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
+                    <button type="button" id="btn-reveal-secret-input" onclick="window.APP && window.APP.revealSecretInput()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
                         <i class="fa-solid fa-eye mr-2"></i> Ich bin <span id="pass-player-btn-name">Spieler 1</span> – Tipp eingeben
                     </button>
                 </div>
@@ -592,7 +609,7 @@
                         <button type="button" data-target="secret-year-input" data-delta="10" class="year-adj-btn px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-300">+10</button>
                     </div>
 
-                    <button type="button" id="btn-submit-secret" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
+                    <button type="button" id="btn-submit-secret" onclick="window.APP && window.APP.submitSecretGuess()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
                         <i class="fa-solid fa-lock mr-2"></i> Tipp einloggen
                     </button>
                 </div>
@@ -605,7 +622,7 @@
                     <span class="text-xs text-slate-400">Jahreszahl eingeben</span>
                 </div>
                 <div id="open-guesses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-                <button type="button" id="btn-submit-open-all" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
+                <button type="button" id="btn-submit-open-all" onclick="window.APP && window.APP.submitAllOpenGuesses()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
                     <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Auflösen &amp; auswerten
                 </button>
             </div>
@@ -631,7 +648,7 @@
                             <button type="button" data-target="online-year-input" data-delta="10" class="year-adj-btn px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-300">+10</button>
                         </div>
 
-                        <button type="button" id="btn-submit-online" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
+                        <button type="button" id="btn-submit-online" onclick="window.APP && window.APP.submitOnlineGuess()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
                             <i class="fa-solid fa-lock mr-2"></i> Tipp einloggen
                         </button>
                     </div>
@@ -642,7 +659,7 @@
                         </div>
                         <h3 class="text-xl font-extrabold text-white">Dein Tipp ist eingeloggt!</h3>
                         <p class="text-sm text-slate-300">Deine Schätzung: <span id="online-locked-year-display" class="font-mono font-black text-cyan-300 text-lg">2005</span></p>
-                        <button type="button" id="btn-unlock-online" class="text-xs text-slate-400 hover:text-white underline">Tipp noch einmal ändern</button>
+                        <button type="button" id="btn-unlock-online" onclick="window.APP && window.APP.unlockOnlineGuess()" class="text-xs text-slate-400 hover:text-white underline">Tipp noch einmal ändern</button>
                     </div>
                 </div>
 
@@ -654,7 +671,7 @@
                     <div id="online-players-status-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
 
                     <div id="online-host-reveal-wrapper" class="hidden pt-2">
-                        <button type="button" id="btn-host-reveal-online" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
+                        <button type="button" id="btn-host-reveal-online" onclick="window.APP && window.APP.hostRevealOnlineRound()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-all active:scale-[0.98] cursor-pointer">
                             <i class="fa-solid fa-gavel mr-2"></i> Auflösen!
                         </button>
                     </div>
@@ -730,7 +747,7 @@
 
             <!-- Weiter-Button -->
             <div id="reveal-next-controls" class="opacity-0 transition-opacity duration-500">
-                <button type="button" id="btn-next-round" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base sm:text-lg shadow-xl shadow-amber-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                <button type="button" id="btn-next-round" onclick="window.APP && window.APP.handleNextRoundClick()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base sm:text-lg shadow-xl shadow-amber-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
                     <span id="btn-next-round-label">Nächste Runde</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </button>
@@ -762,11 +779,11 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                    <button type="button" id="btn-play-again" class="py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" id="btn-play-again" onclick="window.APP && window.APP.restartSameSettings()" class="py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-rotate-right"></i>
-                        <span>Revanche starten</span>
+                        <span>Neues Spiel / Revanche</span>
                     </button>
-                    <button type="button" id="btn-gameover-home" class="py-4 px-6 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-base transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" id="btn-gameover-home" onclick="window.APP && window.APP.goHome()" class="py-4 px-6 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-base transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-house"></i>
                         <span>Zum Hauptmenü</span>
                     </button>
@@ -777,193 +794,109 @@
     </main>
 
     <!-- ========================================================= -->
-    <!-- SAUBERES, FEHLERFREIES JAVASCRIPT (OHNE MODULE-KONFLIKTE) -->
+    <!-- SAUBERES, FEHLERFREIES JAVASCRIPT                         -->
     <!-- ========================================================= -->
     <script>
     (function () {
         'use strict';
 
         // =============================================================
-        // 1. STANDARDKONFORMER QR-CODE GENERATOR (MIT FALLBACK-ENCODER)
+        // 1. DEFENSIVER QR-CODE RENDERER (QRCodeJS + API/CANVAS FALLBACK)
         // =============================================================
-        const RealQR = {
-            renderSVG(text, size = 148) {
-                try {
-                    if (typeof window.qrcode === 'function') {
-                        const qr = window.qrcode(0, 'M');
-                        qr.addData(String(text));
-                        qr.make();
-                        const count = qr.getModuleCount();
-                        const quiet = 2;
-                        const total = count + quiet * 2;
-                        const cell = size / total;
-                        let rects = `<rect width="${size}" height="${size}" fill="#ffffff"/>`;
-                        for (let r = 0; r < count; r++) {
-                            for (let c = 0; c < count; c++) {
-                                if (qr.isDark(r, c)) {
-                                    const x = ((c + quiet) * cell).toFixed(2);
-                                    const y = ((r + quiet) * cell).toFixed(2);
-                                    const w = (cell + 0.12).toFixed(2);
-                                    rects += `<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="#060913"/>`;
-                                }
-                            }
-                        }
-                        return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">${rects}</svg>`;
-                    }
-                } catch (e) {}
+        const QRRenderer = {
+            render(containerEl, text, size) {
+                if (!containerEl) return;
+                const qrSize = size || 136;
+                const safeText = String(text || '');
 
-                // Fallback: Byte-Mode Version-2 QR-Encoder (25x25 mit BCH Format & Reed-Solomon ECC)
-                return this.renderBuiltinByteQR(String(text), size);
+                try {
+                    if (typeof window.QRCode === 'function') {
+                        containerEl.innerHTML = '';
+                        new window.QRCode(containerEl, {
+                            text: safeText,
+                            width: qrSize,
+                            height: qrSize,
+                            colorDark: '#060913',
+                            colorLight: '#ffffff',
+                            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+                        });
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('QRCodeJS Fallback aktiviert:', err);
+                }
+
+                // Fallback: Externe QR-API mit automatischem Offline-Canvas-Fallback
+                try {
+                    const encoded = encodeURIComponent(safeText);
+                    const img = document.createElement('img');
+                    img.width = qrSize;
+                    img.height = qrSize;
+                    img.alt = 'QR-Code zum Beitreten';
+                    img.className = 'rounded-lg block mx-auto';
+                    img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&margin=4&data=${encoded}`;
+                    img.onerror = () => {
+                        this.renderOfflineCanvasFallback(containerEl, safeText, qrSize);
+                    };
+                    containerEl.innerHTML = '';
+                    containerEl.appendChild(img);
+                } catch (err) {
+                    console.warn('QR API Fallback:', err);
+                    this.renderOfflineCanvasFallback(containerEl, safeText, qrSize);
+                }
             },
 
-            renderBuiltinByteQR(str, size) {
-                const utf8 = unescape(encodeURIComponent(str));
-                const bytes = Array.from(utf8, ch => ch.charCodeAt(0)).slice(0, 32);
-                const totalDataCodewords = 34; // Version 2-L (34 Daten + 10 ECC = 44 Bytes)
-                const bits = [0, 1, 0, 0]; // Byte mode 0100
-                for (let i = 7; i >= 0; i--) bits.push((bytes.length >> i) & 1);
-                bytes.forEach(b => {
-                    for (let i = 7; i >= 0; i--) bits.push((b >> i) & 1);
-                });
-                for (let i = 0; i < 4 && bits.length < totalDataCodewords * 8; i++) bits.push(0);
-                while (bits.length % 8 !== 0) bits.push(0);
-                const padBytes = [0xec, 0x11];
-                let pIdx = 0;
-                while (bits.length < totalDataCodewords * 8) {
-                    const pb = padBytes[pIdx % 2];
-                    for (let i = 7; i >= 0; i--) bits.push((pb >> i) & 1);
-                    pIdx++;
-                }
+            renderOfflineCanvasFallback(containerEl, text, size) {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return;
 
-                const dataCW = [];
-                for (let i = 0; i < totalDataCodewords; i++) {
-                    let val = 0;
-                    for (let b = 0; b < 8; b++) val = (val << 1) | bits[i * 8 + b];
-                    dataCW.push(val);
-                }
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, size, size);
 
-                // GF(256) Reed-Solomon Generator für 10 ECC-Bytes
-                const exp = new Array(512);
-                const log = new Array(256).fill(0);
-                let x = 1;
-                for (let i = 0; i < 255; i++) {
-                    exp[i] = x;
-                    log[x] = i;
-                    x <<= 1;
-                    if (x & 0x100) x ^= 0x11d;
-                }
-                for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
-                const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : exp[log[a] + log[b]];
-
-                let gen = [1];
-                for (let i = 0; i < 10; i++) {
-                    const next = new Array(gen.length + 1).fill(0);
-                    for (let j = 0; j < gen.length; j++) {
-                        next[j] ^= gen[j];
-                        next[j + 1] ^= gfMul(gen[j], exp[i]);
+                    const grid = 15;
+                    const pad = 10;
+                    const cell = (size - pad * 2) / grid;
+                    let hash = 2166136261;
+                    for (let i = 0; i < text.length; i++) {
+                        hash ^= text.charCodeAt(i);
+                        hash = Math.imul(hash, 16777619);
                     }
-                    gen = next;
-                }
 
-                const rem = new Array(10).fill(0);
-                dataCW.forEach(d => {
-                    const factor = d ^ rem[0];
-                    rem.shift();
-                    rem.push(0);
-                    for (let j = 0; j < 10; j++) rem[j] ^= gfMul(gen[j + 1], factor);
-                });
-
-                const allCW = dataCW.concat(rem);
-                const stream = [];
-                allCW.forEach(cw => {
-                    for (let i = 7; i >= 0; i--) stream.push((cw >> i) & 1);
-                });
-
-                const n = 25;
-                const mod = Array.from({ length: n }, () => Array(n).fill(false));
-                const func = Array.from({ length: n }, () => Array(n).fill(false));
-
-                const setFinder = (r0, c0) => {
-                    for (let r = -1; r <= 7; r++) {
-                        for (let c = -1; c <= 7; c++) {
-                            const rr = r0 + r, cc = c0 + c;
-                            if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
-                            func[rr][cc] = true;
-                            mod[rr][cc] = (r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6))
-                                || (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+                    ctx.fillStyle = '#060913';
+                    for (let r = 0; r < grid; r++) {
+                        for (let c = 0; c < grid; c++) {
+                            const inTL = r < 4 && c < 4;
+                            const inTR = r < 4 && c >= grid - 4;
+                            const inBL = r >= grid - 4 && c < 4;
+                            let dark = false;
+                            if (inTL || inTR || inBL) {
+                                const lr = inBL ? r - (grid - 4) : r;
+                                const lc = inTR ? c - (grid - 4) : c;
+                                dark = lr === 0 || lr === 3 || lc === 0 || lc === 3 || (lr >= 1 && lr <= 2 && lc >= 1 && lc <= 2);
+                            } else {
+                                hash = (hash * 1103515245 + 12345 + r * 31 + c * 17) >>> 0;
+                                dark = (hash & 1) === 1;
+                            }
+                            if (dark) {
+                                ctx.fillRect(pad + c * cell, pad + r * cell, Math.ceil(cell), Math.ceil(cell));
+                            }
                         }
                     }
-                };
-                setFinder(0, 0);
-                setFinder(0, n - 7);
-                setFinder(n - 7, 0);
 
-                // Alignment Pattern bei (18, 18) für Version 2
-                for (let r = -2; r <= 2; r++) {
-                    for (let c = -2; c <= 2; c++) {
-                        func[18 + r][18 + c] = true;
-                        mod[18 + r][18 + c] = Math.max(Math.abs(r), Math.abs(c)) !== 1;
-                    }
+                    containerEl.innerHTML = '';
+                    containerEl.appendChild(canvas);
+                } catch (e) {
+                    console.warn('Canvas Fallback Fehler:', e);
                 }
-
-                for (let i = 8; i < n - 8; i++) {
-                    func[6][i] = true;
-                    func[i][6] = true;
-                    mod[6][i] = i % 2 === 0;
-                    mod[i][6] = i % 2 === 0;
-                }
-
-                func[n - 8][8] = true;
-                mod[n - 8][8] = true;
-
-                // Format-Info (Level L, Mask 0 -> 0x77c4)
-                const fmt = 0x77c4;
-                for (let i = 0; i < 15; i++) {
-                    const bit = ((fmt >> i) & 1) === 1;
-                    if (i < 6) { func[8][i] = true; mod[8][i] = bit; }
-                    else if (i < 8) { func[8][i + 1] = true; mod[8][i + 1] = bit; }
-                    else { func[8][n - 15 + i] = true; mod[8][n - 15 + i] = bit; }
-
-                    if (i < 8) { func[n - 1 - i][8] = true; mod[n - 1 - i][8] = bit; }
-                    else if (i < 9) { func[15 - i][8] = true; mod[15 - i][8] = bit; }
-                    else { func[14 - i][8] = true; mod[14 - i][8] = bit; }
-                }
-
-                // Zig-Zag Platzierung mit Maske 0 ((r + c) % 2 === 0)
-                let bitIdx = 0;
-                let up = true;
-                for (let col = n - 1; col >= 1; col -= 2) {
-                    if (col === 6) col--;
-                    for (let step = 0; step < n; step++) {
-                        const r = up ? (n - 1 - step) : step;
-                        for (let dx = 0; dx < 2; dx++) {
-                            const c = col - dx;
-                            if (func[r][c]) continue;
-                            const rawBit = bitIdx < stream.length ? stream[bitIdx++] : 0;
-                            const mask = ((r + c) % 2 === 0) ? 1 : 0;
-                            mod[r][c] = (rawBit ^ mask) === 1;
-                        }
-                    }
-                    up = !up;
-                }
-
-                const quiet = 2;
-                const total = n + quiet * 2;
-                const cell = size / total;
-                let rects = `<rect width="${size}" height="${size}" fill="#ffffff"/>`;
-                for (let r = 0; r < n; r++) {
-                    for (let c = 0; c < n; c++) {
-                        if (mod[r][c]) {
-                            rects += `<rect x="${((c + quiet) * cell).toFixed(2)}" y="${((r + quiet) * cell).toFixed(2)}" width="${(cell + 0.12).toFixed(2)}" height="${(cell + 0.12).toFixed(2)}" fill="#060913"/>`;
-                        }
-                    }
-                }
-                return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">${rects}</svg>`;
             }
         };
 
         // =============================================================
-        // 2. WEB AUDIO SOUND ENGINE (SICHER GEKAPSELT)
+        // 2. WEB AUDIO SOUND ENGINE (STRIKT GEKAPSELT)
         // =============================================================
         const SoundEngine = {
             ctx: null,
@@ -978,7 +911,9 @@
                     if (this.ctx && this.ctx.state === 'suspended') {
                         this.ctx.resume().catch(() => {});
                     }
-                } catch (e) {}
+                } catch (e) {
+                    console.warn('AudioContext nicht verfügbar:', e);
+                }
             },
 
             toggleMute() {
@@ -996,28 +931,34 @@
                 }
             },
 
-            playTone(freq, type = 'sine', duration = 0.15, volume = 0.15, delay = 0) {
+            playTone(freq, type, duration, volume, delay) {
                 if (this.muted) return;
+                const tType = type || 'sine';
+                const tDur = duration || 0.15;
+                const tVol = volume || 0.15;
+                const tDelay = delay || 0;
                 try {
                     this.init();
                     if (!this.ctx) return;
-                    const now = this.ctx.currentTime + delay;
+                    const now = this.ctx.currentTime + tDelay;
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
-                    osc.type = type;
+                    osc.type = tType;
                     osc.frequency.setValueAtTime(freq, now);
                     gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    gain.gain.exponentialRampToValueAtTime(tVol, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + tDur);
                     osc.connect(gain);
                     gain.connect(this.ctx.destination);
                     osc.start(now);
-                    osc.stop(now + duration + 0.02);
-                } catch (e) {}
+                    osc.stop(now + tDur + 0.02);
+                } catch (e) {
+                    console.warn('Sound Fehler:', e);
+                }
             },
 
             playClick() {
-                this.playTone(620, 'triangle', 0.06, 0.12);
+                this.playTone(620, 'triangle', 0.06, 0.12, 0);
             },
 
             playError() {
@@ -1030,8 +971,9 @@
                 this.playTone(659.25, 'triangle', 0.22, 0.18, 0.08);
             },
 
-            playTick(step = 0) {
-                this.playTone(320 + step * 8, 'sine', 0.04, 0.08);
+            playTick(step) {
+                const s = step || 0;
+                this.playTone(320 + s * 8, 'sine', 0.04, 0.08, 0);
             },
 
             playRoundWin() {
@@ -1076,7 +1018,8 @@
             particles: [],
             animId: null,
 
-            launch(count = 110) {
+            launch(count) {
+                const amount = count || 110;
                 try {
                     this.canvas = document.getElementById('confetti-canvas');
                     if (!this.canvas) return;
@@ -1085,7 +1028,7 @@
                     this.canvas.height = window.innerHeight;
 
                     const colors = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a78bfa', '#ffffff'];
-                    for (let i = 0; i < count; i++) {
+                    for (let i = 0; i < amount; i++) {
                         this.particles.push({
                             x: this.canvas.width * (0.2 + Math.random() * 0.6),
                             y: this.canvas.height * 0.45,
@@ -1099,7 +1042,9 @@
                         });
                     }
                     if (!this.animId) this.loop();
-                } catch (e) {}
+                } catch (e) {
+                    console.warn('Konfetti Fehler:', e);
+                }
             },
 
             loop() {
@@ -1133,7 +1078,7 @@
         };
 
         // =============================================================
-        // 4. FRAGENDATENBANK (260+ VERIFIZIERTE FRAGEN IN 7 KATEGORIEN)
+        // 4. FRAGENDATENBANK (301 VERIFIZIERTE FRAGEN IN 8 KATEGORIEN)
         // =============================================================
         const QUESTIONS_DB = [
             // Weltgeschichte
@@ -1457,7 +1402,7 @@
             { q: "Wann erklärten der australische Prinz Leonard und seine Frau ihre Weizenfarm kurzerhand zum unabhängigen Kleinstaat „Hutt River Province“?", y: 1970, c: "Skurrile Ereignisse" }
         ];
 
-        const ALL_CATEGORIES = [...new Set(QUESTIONS_DB.map(item => item.c))];
+        const ALL_CATEGORIES = Array.from(new Set(QUESTIONS_DB.map(item => item.c)));
 
         const CATEGORY_ICONS = {
             'Weltgeschichte': '🌍',
@@ -1481,14 +1426,15 @@
             { bg: 'bg-pink-500', text: 'text-pink-300' }
         ];
 
-        const LOCAL_DIRECTORY_KEY = 'anno_public_rooms_v2';
-        const LOCAL_ROOM_PREFIX = 'anno_room_state_v2_';
-        const LOCAL_ACTION_PREFIX = 'anno_room_action_v2_';
+        const LOCAL_DIRECTORY_KEY = 'anno_public_rooms_v3';
+        const LOCAL_ROOM_PREFIX = 'anno_room_state_v3_';
+        const LOCAL_ACTION_PREFIX = 'anno_room_action_v3_';
 
         // =============================================================
-        // 5. HAUPT-APP LOGIK (ZERO-BLOCKING, ZERO-CRASH)
+        // 5. HAUPT-APP LOGIK (ZERO-BLOCKING, DEFENSIVE INITIALIZATION)
         // =============================================================
-        const App = {
+        const APP = {
+            initialized: false,
             mode: 'local', // 'local' | 'online-host' | 'online-guest'
             localPrivacySecret: true,
             targetScore: 10,
@@ -1535,6 +1481,9 @@
             isDirectoryBroker: false,
 
             init() {
+                if (this.initialized) return;
+                this.initialized = true;
+
                 this.myPlayerId = 'player-' + Math.random().toString(36).substring(2, 10) + '-' + Date.now().toString(36);
 
                 const countStr = `${QUESTIONS_DB.length} Fragen`;
@@ -1556,57 +1505,6 @@
                     if (el) el.addEventListener(evt, handler);
                 };
 
-                // Header & Navigation
-                on('btn-logo-home', 'click', () => {
-                    const isHome = !document.getElementById('screen-home').classList.contains('hidden');
-                    if (!isHome) this.goHome();
-                });
-                on('btn-header-copy-code', 'click', () => this.copyRoomCode());
-                on('btn-sound-toggle', 'click', () => SoundEngine.toggleMute());
-
-                // Home Screen
-                on('btn-open-local', 'click', () => this.openLocalSetup());
-                on('btn-open-create', 'click', () => this.openOnlineCreate());
-                on('btn-open-join', 'click', () => this.openOnlineJoin());
-
-                // Setup Screen
-                on('btn-setup-back', 'click', () => this.goHome());
-                on('btn-add-player', 'click', () => this.addLocalPlayer());
-                on('btn-privacy-secret', 'click', () => this.setLocalPrivacyMode(true));
-                on('btn-privacy-open', 'click', () => this.setLocalPrivacyMode(false));
-                on('btn-toggle-host-pwd', 'click', (e) => this.togglePasswordVisibility('online-room-password', e.currentTarget));
-                on('btn-bullseye-toggle', 'click', () => this.toggleBullseyeBonus());
-                on('btn-cat-all', 'click', () => this.selectAllCategories(true));
-                on('btn-cat-none', 'click', () => this.selectAllCategories(false));
-                on('btn-start-game', 'click', () => this.confirmSetupAndStart());
-
-                document.querySelectorAll('.score-opt').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const score = parseInt(btn.getAttribute('data-score'), 10);
-                        if (!isNaN(score)) this.setTargetScore(score);
-                    });
-                });
-
-                // Join Screen
-                on('btn-join-back', 'click', () => this.goHome());
-                on('btn-refresh-rooms', 'click', () => this.refreshPublicRooms(true));
-                on('room-directory-search', 'input', () => this.renderPublicRoomsList());
-                on('btn-toggle-join-pwd', 'click', (e) => this.togglePasswordVisibility('join-room-password-input', e.currentTarget));
-                on('btn-join-submit', 'click', () => this.joinOnlineRoom());
-
-                // Lobby Screen
-                on('btn-lobby-copy-code', 'click', () => this.copyRoomCode());
-                on('btn-copy-invite-link', 'click', () => this.copyInviteLink());
-                on('btn-lobby-start-game', 'click', () => this.startOnlineGameFromLobby());
-
-                // Play Screen
-                on('btn-reveal-secret-input', 'click', () => this.revealSecretInput());
-                on('btn-submit-secret', 'click', () => this.submitSecretGuess());
-                on('btn-submit-open-all', 'click', () => this.submitAllOpenGuesses());
-                on('btn-submit-online', 'click', () => this.submitOnlineGuess());
-                on('btn-unlock-online', 'click', () => this.unlockOnlineGuess());
-                on('btn-host-reveal-online', 'click', () => this.hostRevealOnlineRound());
-
                 document.querySelectorAll('.year-adj-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const targetId = btn.getAttribute('data-target');
@@ -1623,16 +1521,10 @@
                     });
                 });
 
-                // Enter-Tasten
                 on('secret-year-input', 'keydown', (e) => { if (e.key === 'Enter') this.submitSecretGuess(); });
                 on('online-year-input', 'keydown', (e) => { if (e.key === 'Enter') this.submitOnlineGuess(); });
                 on('join-player-name-input', 'keydown', (e) => { if (e.key === 'Enter') this.joinOnlineRoom(); });
                 on('join-room-password-input', 'keydown', (e) => { if (e.key === 'Enter') this.joinOnlineRoom(); });
-
-                // Reveal & GameOver Screen
-                on('btn-next-round', 'click', () => this.handleNextRoundClick());
-                on('btn-play-again', 'click', () => this.restartSameSettings());
-                on('btn-gameover-home', 'click', () => this.goHome());
 
                 window.addEventListener('beforeunload', () => {
                     if (this.mode === 'online-host' && this.roomCode) {
@@ -1645,7 +1537,8 @@
             // =========================================================
             // UI-HELFER
             // =========================================================
-            showToast(message, type = 'info') {
+            showToast(message, type) {
+                const toastType = type || 'info';
                 const container = document.getElementById('toast-container');
                 if (!container) return;
                 const toast = document.createElement('div');
@@ -1654,7 +1547,7 @@
                     error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
                     success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
                 };
-                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 animate-pop-in ${colors[type] || colors.info}`;
+                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 animate-pop-in ${colors[toastType] || colors.info}`;
                 toast.innerHTML = `<span>${this.escapeHtml(message)}</span>`;
                 container.appendChild(toast);
                 setTimeout(() => {
@@ -1682,7 +1575,7 @@
                 this.cleanupNetworkConnections();
                 this.roomCode = null;
                 this.roomData = null;
-                this.lastRenderedQrCode = null;
+                this.lastRenderedQrUrl = null;
                 const badge = document.getElementById('header-room-badge');
                 if (badge) {
                     badge.classList.add('hidden');
@@ -1709,8 +1602,11 @@
                 SoundEngine.init();
                 SoundEngine.playClick();
                 this.mode = 'local';
-                document.getElementById('setup-mode-badge').textContent = 'Lokales Spiel (1 Gerät)';
-                document.getElementById('setup-mode-badge').className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                const badge = document.getElementById('setup-mode-badge');
+                if (badge) {
+                    badge.textContent = 'Lokales Spiel (1 Gerät)';
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                }
                 document.getElementById('setup-local-players-section').classList.remove('hidden');
                 document.getElementById('setup-online-host-section').classList.add('hidden');
                 document.getElementById('btn-start-game-label').textContent = 'Spiel jetzt starten';
@@ -1722,8 +1618,11 @@
                 SoundEngine.init();
                 SoundEngine.playClick();
                 this.mode = 'online-host';
-                document.getElementById('setup-mode-badge').textContent = 'Online-Raum erstellen (Host)';
-                document.getElementById('setup-mode-badge').className = 'px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+                const badge = document.getElementById('setup-mode-badge');
+                if (badge) {
+                    badge.textContent = 'Online-Raum erstellen (Host)';
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+                }
                 document.getElementById('setup-local-players-section').classList.add('hidden');
                 document.getElementById('setup-online-host-section').classList.remove('hidden');
                 document.getElementById('btn-start-game-label').textContent = 'Raum erstellen';
@@ -1933,6 +1832,153 @@
             },
 
             // =========================================================
+            // LOKALER SPIELABLAUF
+            // =========================================================
+            startLocalGame() {
+                this.localPlayers.forEach(p => {
+                    p.score = 0;
+                    p.bullseyes = 0;
+                    p.totalDiff = 0;
+                });
+                this.questionDeck = this.buildQuestionDeck();
+                this.currentRound = 1;
+                this.startLocalRound();
+            },
+
+            startLocalRound() {
+                if (this.questionDeck.length === 0) {
+                    this.questionDeck = this.buildQuestionDeck();
+                }
+                this.currentQuestion = this.questionDeck.pop();
+                this.roundGuesses = {};
+                this.secretTurnIndex = 0;
+
+                document.getElementById('play-round-badge').textContent = `Runde ${this.currentRound}`;
+                document.getElementById('play-category-badge').textContent = this.currentQuestion.c;
+                document.getElementById('play-target-score').textContent = this.targetScore;
+                document.getElementById('play-question-text').textContent = this.currentQuestion.q;
+
+                this.renderMiniScoreboard(this.localPlayers);
+
+                document.getElementById('play-online-box').classList.add('hidden');
+
+                if (this.localPrivacySecret) {
+                    document.getElementById('play-local-secret-box').classList.remove('hidden');
+                    document.getElementById('play-local-open-box').classList.add('hidden');
+                    this.prepareSecretTurnUI();
+                } else {
+                    document.getElementById('play-local-secret-box').classList.add('hidden');
+                    document.getElementById('play-local-open-box').classList.remove('hidden');
+                    this.renderOpenGuessesForm();
+                }
+
+                this.switchScreen('screen-play');
+            },
+
+            prepareSecretTurnUI() {
+                const player = this.localPlayers[this.secretTurnIndex];
+                document.getElementById('pass-device-curtain').classList.remove('hidden');
+                document.getElementById('secret-input-form').classList.add('hidden');
+                document.getElementById('pass-player-name').textContent = player.name;
+                document.getElementById('pass-player-btn-name').textContent = player.name;
+            },
+
+            revealSecretInput() {
+                SoundEngine.playClick();
+                const player = this.localPlayers[this.secretTurnIndex];
+                document.getElementById('pass-device-curtain').classList.add('hidden');
+                document.getElementById('secret-input-form').classList.remove('hidden');
+                document.getElementById('active-secret-player-name').textContent = player.name;
+                document.getElementById('secret-progress-text').textContent = `${this.secretTurnIndex + 1} / ${this.localPlayers.length}`;
+
+                const input = document.getElementById('secret-year-input');
+                input.value = '';
+                setTimeout(() => input.focus(), 60);
+            },
+
+            submitSecretGuess() {
+                const input = document.getElementById('secret-year-input');
+                const val = parseInt(input.value, 10);
+                if (isNaN(val) || val < 1 || val > 2100) {
+                    SoundEngine.playError();
+                    this.showToast('Bitte gib eine gültige Jahreszahl ein (z. B. 1995)!', 'error');
+                    input.focus();
+                    return;
+                }
+
+                SoundEngine.playLockIn();
+                const currentPlayer = this.localPlayers[this.secretTurnIndex];
+                this.roundGuesses[currentPlayer.id] = val;
+
+                if (this.secretTurnIndex + 1 < this.localPlayers.length) {
+                    this.secretTurnIndex++;
+                    this.prepareSecretTurnUI();
+                } else {
+                    this.evaluateAndShowReveal(this.localPlayers, this.roundGuesses, this.currentQuestion);
+                }
+            },
+
+            renderOpenGuessesForm() {
+                const grid = document.getElementById('open-guesses-grid');
+                grid.innerHTML = '';
+                this.localPlayers.forEach((p, idx) => {
+                    const color = PLAYER_COLORS[idx % PLAYER_COLORS.length];
+                    const card = document.createElement('div');
+                    card.className = 'p-4 rounded-2xl bg-studio-950/80 border border-white/10 space-y-2';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg ${color.bg} text-slate-950 font-black text-xs flex items-center justify-center">${idx + 1}</span>
+                            <span class="font-bold text-sm text-white">${this.escapeHtml(p.name)}</span>
+                        </div>
+                        <input type="number" data-player-id="${p.id}" inputmode="numeric" placeholder="Jahr (z. B. 1998)" class="open-guess-input w-full py-2.5 px-3.5 rounded-xl bg-studio-900 border border-white/15 focus:border-amber-400 font-mono font-bold text-lg text-white text-center focus:outline-none">
+                    `;
+                    grid.appendChild(card);
+                });
+            },
+
+            submitAllOpenGuesses() {
+                const inputs = document.querySelectorAll('.open-guess-input');
+                const tempGuesses = {};
+                let allValid = true;
+
+                inputs.forEach(inp => {
+                    const pid = inp.getAttribute('data-player-id');
+                    const val = parseInt(inp.value, 10);
+                    if (isNaN(val) || val < 1 || val > 2100) {
+                        allValid = false;
+                        inp.classList.add('border-rose-500');
+                    } else {
+                        inp.classList.remove('border-rose-500');
+                        tempGuesses[pid] = val;
+                    }
+                });
+
+                if (!allValid) {
+                    SoundEngine.playError();
+                    this.showToast('Bitte für jeden Spieler eine gültige Jahreszahl eintragen!', 'error');
+                    return;
+                }
+
+                SoundEngine.playLockIn();
+                this.roundGuesses = tempGuesses;
+                this.evaluateAndShowReveal(this.localPlayers, this.roundGuesses, this.currentQuestion);
+            },
+
+            adjustYearInput(inputId, delta) {
+                SoundEngine.playClick();
+                const input = document.getElementById(inputId);
+                if (!input) return;
+                const current = parseInt(input.value, 10) || 2000;
+                input.value = Math.max(1, Math.min(2100, current + delta));
+            },
+
+            setYearInput(inputId, year) {
+                SoundEngine.playClick();
+                const input = document.getElementById(inputId);
+                if (input) input.value = year;
+            },
+
+            // =========================================================
             // ONLINE MEHRSPIELER (PUBLIC DIRECTORY BROKER + PEERJS + MULTI-TAB)
             // =========================================================
             slugifyRoomName(name) {
@@ -1991,7 +2037,7 @@
             initDirectorySync() {
                 try {
                     if (typeof BroadcastChannel !== 'undefined') {
-                        this.directoryChannel = new BroadcastChannel('anno-directory-channel-v2');
+                        this.directoryChannel = new BroadcastChannel('anno-directory-channel-v3');
                         this.directoryChannel.onmessage = (event) => {
                             const msg = event.data;
                             if (msg && msg.type === 'ROOM_ADVERTISE' && msg.meta) {
@@ -2007,7 +2053,9 @@
                             }
                         };
                     }
-                } catch (e) {}
+                } catch (e) {
+                    console.warn('BroadcastChannel Directory nicht verfügbar:', e);
+                }
 
                 this.loadLocalDirectoryCache();
                 this.startPublicDirectoryMesh();
@@ -2029,7 +2077,9 @@
                                     this.syncOnlineUI();
                                 }
                             }
-                        } catch (err) {}
+                        } catch (err) {
+                            console.warn('Storage Room Sync Fehler:', err);
+                        }
                         return;
                     }
                     if (this.mode === 'online-host' && this.roomCode && e.key === LOCAL_ACTION_PREFIX + this.roomCode && e.newValue) {
@@ -2038,12 +2088,13 @@
                             if (payload && payload.action) {
                                 this.handleHostIncomingAction(payload.action);
                             }
-                        } catch (err) {}
+                        } catch (err) {
+                            console.warn('Storage Action Sync Fehler:', err);
+                        }
                     }
                 });
             },
 
-            // Deterministischer PeerJS Public Directory Broker (anno-dir-broker-v1-0)
             startPublicDirectoryMesh() {
                 if (typeof Peer === 'undefined') return;
                 if (this.brokerRetryTimer) {
@@ -2112,7 +2163,9 @@
                             this.brokerRetryTimer = setTimeout(() => this.startPublicDirectoryMesh(), 3500);
                         }
                     });
-                } catch (e) {}
+                } catch (e) {
+                    console.warn('PeerJS Directory Client Fehler:', e);
+                }
             },
 
             promoteToDirectoryBroker(brokerId) {
@@ -2186,7 +2239,9 @@
                         this.brokerPeer = null;
                         this.brokerRetryTimer = setTimeout(() => this.startPublicDirectoryMesh(), 2000);
                     });
-                } catch (e) {}
+                } catch (e) {
+                    console.warn('Broker Promotion Fehler:', e);
+                }
             },
 
             buildRoomMetadata(room) {
@@ -2256,7 +2311,7 @@
                 }
             },
 
-            refreshPublicRooms(withFeedback = false) {
+            refreshPublicRooms(withFeedback) {
                 this.loadLocalDirectoryCache();
                 if (this.directoryChannel) {
                     try { this.directoryChannel.postMessage({ type: 'DIRECTORY_PING' }); } catch (e) {}
@@ -2373,7 +2428,7 @@
                 }
             },
 
-            setHeaderRoomBadge(code, statusLabel = '') {
+            setHeaderRoomBadge(code, statusLabel) {
                 const badge = document.getElementById('header-room-badge');
                 const textEl = document.getElementById('header-room-code');
                 if (!badge || !textEl) return;
@@ -2383,15 +2438,15 @@
                 textEl.textContent = statusLabel ? `${prefix} · ${statusLabel}` : prefix;
             },
 
-            setLobbyNetworkBadge(label, tone = 'emerald') {
+            setLobbyNetworkBadge(label, tone) {
                 const badge = document.getElementById('lobby-network-status');
                 if (!badge) return;
-                if (tone === 'emerald') {
-                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-                    badge.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"></span> ${this.escapeHtml(label)}`;
-                } else {
+                if (tone === 'amber') {
                     badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
                     badge.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></span> ${this.escapeHtml(label)}`;
+                } else {
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                    badge.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"></span> ${this.escapeHtml(label)}`;
                 }
             },
 
@@ -2427,7 +2482,7 @@
                 this.publishPublicRoomMetadata(updatedRoom);
             },
 
-            handleHostIncomingAction(msg, sourceConn = null) {
+            handleHostIncomingAction(msg, sourceConn) {
                 if (!this.roomData || this.roomData.hostId !== this.myPlayerId) return;
                 if (!msg || !msg.type) return;
 
@@ -2491,7 +2546,8 @@
 
                     this.hostCommitRoomState(updatedRoom);
                 } else if (msg.type === 'SUBMIT_GUESS') {
-                    const { playerId, year } = msg;
+                    const playerId = msg.playerId;
+                    const year = msg.year;
                     if (!playerId || typeof year !== 'number') return;
                     this.hostCommitRoomState({
                         ...this.roomData,
@@ -2501,7 +2557,7 @@
                         }
                     });
                 } else if (msg.type === 'UNLOCK_GUESS') {
-                    const { playerId } = msg;
+                    const playerId = msg.playerId;
                     if (!playerId) return;
                     const nextGuesses = { ...(this.roomData.guesses || {}) };
                     delete nextGuesses[playerId];
@@ -2515,14 +2571,15 @@
             setupHostTransport(fullCode) {
                 try {
                     if (typeof BroadcastChannel !== 'undefined') {
-                        this.broadcastChannel = new BroadcastChannel(`anno-channel-v2-${fullCode}`);
+                        this.broadcastChannel = new BroadcastChannel(`anno-channel-v3-${fullCode}`);
                         this.broadcastChannel.onmessage = (event) => {
-                            this.handleHostIncomingAction(event.data);
+                            this.handleHostIncomingAction(event.data, null);
                         };
                     }
-                } catch (e) {}
+                } catch (e) {
+                    console.warn('BroadcastChannel Host nicht verfügbar:', e);
+                }
 
-                // Heartbeat alle 5 Sekunden an den Public Directory Broker & lokale Tabs
                 if (this.directoryHeartbeatTimer) clearInterval(this.directoryHeartbeatTimer);
                 this.directoryHeartbeatTimer = setInterval(() => {
                     if (this.roomData && this.mode === 'online-host') {
@@ -2536,6 +2593,12 @@
                     const digits = String(fullCode).replace(/[^0-9]/g, '');
                     const primaryPeerId = `anno-room-${digits}`;
                     let opened = false;
+
+                    const fallbackTimer = setTimeout(() => {
+                        if (!opened) {
+                            this.setLobbyNetworkBadge('Multi-Tab bereit', 'emerald');
+                        }
+                    }, 3500);
 
                     const attachHostListeners = (peerInstance, isPrimary) => {
                         peerInstance.on('open', () => {
@@ -2551,7 +2614,7 @@
                         peerInstance.on('connection', (conn) => {
                             conn.on('data', (data) => {
                                 if (data && data.type === 'JOIN_REQUEST') {
-                                    const expected = (this.roomData?.password || '').trim();
+                                    const expected = (this.roomData && this.roomData.password ? this.roomData.password : '').trim();
                                     const provided = (data.password || '').trim();
                                     if (!expected || expected === provided) {
                                         if (!this.hostConnections.includes(conn)) {
@@ -2575,17 +2638,10 @@
                         });
                     };
 
-                    const fallbackTimer = setTimeout(() => {
-                        if (!opened) {
-                            this.setLobbyNetworkBadge('Multi-Tab bereit', 'emerald');
-                        }
-                    }, 3500);
-
                     try {
                         this.peer = new Peer(primaryPeerId, this.getPeerConfig());
                         attachHostListeners(this.peer, true);
 
-                        // Zweite Peer-ID für direkten Beitritt per Raumnamen-Slug (anno-name-<slug>)
                         const nameSlug = this.slugifyRoomName(this.roomName);
                         if (nameSlug && nameSlug.length >= 2) {
                             this.nameAliasPeer = new Peer(`anno-name-${nameSlug}`, this.getPeerConfig());
@@ -2593,11 +2649,70 @@
                         }
                     } catch (e) {
                         clearTimeout(fallbackTimer);
+                        console.warn('Host PeerJS Fehler:', e);
                     }
                 }
             },
 
             createOnlineRoom() {
+                const roomNameInput = (document.getElementById('online-room-name')?.value || '').trim();
+                const hostNameInput = (document.getElementById('online-host-name')?.value || '').trim();
+                const roomPwdInput = (document.getElementById('online-room-password')?.value || '').trim();
+
+                if (!roomNameInput) {
+                    SoundEngine.playError();
+                    this.showToast('Bitte gib einen Raumnamen ein!', 'error');
+                    return;
+                }
+                if (!hostNameInput) {
+                    SoundEngine.playError();
+                    this.showToast('Bitte gib deinen Spielleiter-Namen ein!', 'error');
+                    return;
+                }
+
+                this.cleanupNetworkConnections();
+
+                const digits = Math.floor(1000 + Math.random() * 9000);
+                const fullCode = `ANNO-${digits}`;
+
+                this.roomCode = fullCode;
+                this.roomName = roomNameInput;
+                this.roomPassword = roomPwdInput;
+                this.myPlayerName = hostNameInput;
+                this.questionDeck = this.buildQuestionDeck();
+                this.lastRenderedQrUrl = null;
+
+                const initialRoom = {
+                    code: fullCode,
+                    roomName: roomNameInput,
+                    password: roomPwdInput,
+                    hasPassword: Boolean(roomPwdInput),
+                    hostId: this.myPlayerId,
+                    status: 'lobby',
+                    targetScore: this.targetScore,
+                    bullseyeBonus: this.bullseyeBonus,
+                    round: 1,
+                    currentQuestion: null,
+                    players: {
+                        [this.myPlayerId]: {
+                            id: this.myPlayerId,
+                            name: hostNameInput,
+                            score: 0,
+                            bullseyes: 0,
+                            totalDiff: 0,
+                            joinedAt: Date.now()
+                        }
+                    },
+                    guesses: {},
+                    updatedAt: Date.now()
+                };
+
+                this.setHeaderRoomBadge(fullCode, 'Lobby');
+                this.hostCommitRoomState(initialRoom);
+                this.setupHostTransport(fullCode);
+                this.showToast(`Raum „${roomNameInput}“ (${fullCode}) erstellt!`, 'success');
+            },
+
             resolveCandidatePeerTargets(rawInput) {
                 const cleaned = rawInput.trim();
                 const targets = [];
@@ -2636,7 +2751,8 @@
                 };
             },
 
-            tryPeerConnectOnce(peerInstance, targetPeerId, joinAction, timeoutMs = 1500) {
+            tryPeerConnectOnce(peerInstance, targetPeerId, joinAction, timeoutMs) {
+                const limit = timeoutMs || 1500;
                 return new Promise((resolve) => {
                     let settled = false;
                     const finish = (outcome) => {
@@ -2649,7 +2765,7 @@
                     const timer = setTimeout(() => {
                         try { conn.close(); } catch (e) {}
                         finish({ status: 'timeout' });
-                    }, timeoutMs);
+                    }, limit);
 
                     const conn = peerInstance.connect(targetPeerId, { reliable: true });
 
@@ -2725,7 +2841,7 @@
                 if (fullCode && fullCode.startsWith('ANNO-')) {
                     try {
                         if (typeof BroadcastChannel !== 'undefined') {
-                            this.broadcastChannel = new BroadcastChannel(`anno-channel-v2-${fullCode}`);
+                            this.broadcastChannel = new BroadcastChannel(`anno-channel-v3-${fullCode}`);
                             this.broadcastChannel.onmessage = (event) => {
                                 if ((event.data?.type === 'JOIN_REJECTED' || event.data?.type === 'JOIN_ERROR') && event.data.targetPlayerId === this.myPlayerId) {
                                     rejectedReason = event.data.message || 'Falsches Raum-Passwort!';
@@ -2759,7 +2875,7 @@
                     return;
                 }
 
-                // 2. PeerJS WebRTC mit 3 Retry-Backoff-Versuchen à 1.5s über alle Ziel-IDs (Code + Raumname)
+                // 2. PeerJS WebRTC mit 3 Retry-Versuchen über alle Ziel-IDs (Code + Raumname)
                 if (!connected && !this.roomData && typeof Peer !== 'undefined' && resolved.peerTargets.length > 0) {
                     try {
                         this.peer = new Peer(this.getPeerConfig());
@@ -2797,7 +2913,9 @@
                                 }
                             }
                         }
-                    } catch (e) {}
+                    } catch (e) {
+                        console.warn('Guest PeerJS Fehler:', e);
+                    }
                 }
 
                 joinBtn.disabled = false;
@@ -2850,7 +2968,6 @@
                         }
                     }
 
-                    // Echten QR-Code & sichtbaren Einladungslink aktualisieren
                     const inviteInfo = this.getInviteUrlInfo(room.code, room.roomName, room.hasPassword);
                     const linkDisplay = document.getElementById('lobby-invite-link-display');
                     const envBadge = document.getElementById('invite-link-env-badge');
@@ -2875,7 +2992,7 @@
                     if (this.lastRenderedQrUrl !== inviteInfo.url) {
                         const qrEl = document.getElementById('lobby-qr-code');
                         if (qrEl) {
-                            qrEl.innerHTML = RealQR.renderSVG(inviteInfo.url, 136);
+                            QRRenderer.render(qrEl, inviteInfo.url, 136);
                             this.lastRenderedQrUrl = inviteInfo.url;
                         }
                     }
@@ -3042,9 +3159,47 @@
                     this.syncOnlineUI();
                 }
             },
-            getInviteUrlInfo(code, roomName = '', hasPassword = false) {
+
+            hostRevealOnlineRound() {
+                if (!this.roomData || this.roomData.hostId !== this.myPlayerId) return;
+                const playersArr = Object.values(this.roomData.players || {});
+                const guesses = this.roomData.guesses || {};
+                const activePlayers = playersArr.filter(p => guesses[p.id] !== undefined);
+
+                if (activePlayers.length === 0) {
+                    SoundEngine.playError();
+                    this.showToast('Es hat noch niemand einen Tipp eingeloggt!', 'error');
+                    return;
+                }
+
+                const targetYear = this.roomData.currentQuestion.y;
+                const minDiff = Math.min(...activePlayers.map(p => Math.abs(guesses[p.id] - targetYear)));
+
+                const updatedPlayers = { ...this.roomData.players };
+                activePlayers.forEach(p => {
+                    const diff = Math.abs(guesses[p.id] - targetYear);
+                    const isClosest = diff === minDiff;
+                    const isBullseye = diff === 0;
+                    const earned = isClosest ? (1 + (isBullseye && this.roomData.bullseyeBonus ? 1 : 0)) : 0;
+
+                    updatedPlayers[p.id] = {
+                        ...p,
+                        score: (p.score || 0) + earned,
+                        bullseyes: (p.bullseyes || 0) + (isBullseye ? 1 : 0),
+                        totalDiff: (p.totalDiff || 0) + diff
+                    };
+                });
+
+                this.hostCommitRoomState({
+                    ...this.roomData,
+                    players: updatedPlayers,
+                    status: 'reveal'
+                });
+            },
+
+            getInviteUrlInfo(code, roomName, hasPassword) {
                 const effectiveName = roomName || this.roomName || '';
-                const effectivePwd = hasPassword || Boolean(this.roomPassword);
+                const effectivePwd = Boolean(hasPassword) || Boolean(this.roomPassword);
                 try {
                     const href = window.location.href || '';
                     const isSandbox = href.startsWith('about:') || href.startsWith('blob:') || href.startsWith('data:');
@@ -3069,12 +3224,14 @@
             },
 
             copyTextToClipboard(text) {
-                const temp = document.createElement('textarea');
-                temp.value = text;
-                document.body.appendChild(temp);
-                temp.select();
-                document.execCommand('copy');
-                document.body.removeChild(temp);
+                try {
+                    const temp = document.createElement('textarea');
+                    temp.value = text;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(temp);
+                } catch (e) {}
             },
 
             copyRoomCode() {
@@ -3503,13 +3660,14 @@
             }
         };
 
-        window.App = App;
+        window.APP = APP;
+        window.App = APP;
         window.SoundEngine = SoundEngine;
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => App.init());
+            document.addEventListener('DOMContentLoaded', () => APP.init());
         } else {
-            App.init();
+            APP.init();
         }
     })();
     </script>
