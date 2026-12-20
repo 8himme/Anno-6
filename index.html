@@ -166,6 +166,30 @@
         <!-- SCREEN 1: STARTMENÜ                                       -->
         <!-- ========================================================= -->
         <section id="screen-home" class="animate-pop-in space-y-8">
+            <!-- Session-Wiederherstellung / Reconnect-Banner -->
+            <div id="reconnect-banner" class="hidden max-w-4xl mx-auto p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-cyan-950/95 via-studio-800/95 to-amber-950/90 border-2 border-cyan-400/50 shadow-2xl cyan-glow flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop-in">
+                <div class="flex items-center gap-3.5 text-center sm:text-left">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </div>
+                    <div class="space-y-0.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Aktive Sitzung gefunden</div>
+                        <p id="reconnect-banner-text" class="text-sm sm:text-base font-bold text-white">
+                            Raum <span class="text-amber-300">ANNO-0000</span> als <span class="text-cyan-300">Spieler</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
+                    <button type="button" id="btn-reconnect-session" onclick="window.APP && window.APP.reconnectSavedSession()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plug-circle-check"></i>
+                        <span id="btn-reconnect-label">Wieder beitreten</span>
+                    </button>
+                    <button type="button" id="btn-discard-session" onclick="window.APP && window.APP.discardSavedSession()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/40 text-slate-300 hover:text-rose-200 font-bold text-xs sm:text-sm transition-all cursor-pointer">
+                        Verwerfen
+                    </button>
+                </div>
+            </div>
+
             <div class="text-center max-w-2xl mx-auto space-y-3 pt-2">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-semibold tracking-wide">
                     <i class="fa-solid fa-sparkles"></i> <span id="home-db-pill">Über 300 historische &amp; popkulturelle Fragen</span>
@@ -709,6 +733,7 @@
                         <span id="reveal-winner-text">Auswertung läuft...</span>
                     </div>
                 </div>
+                <p id="reveal-fact-box" class="hidden mt-4 max-w-2xl mx-auto px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
             </div>
 
             <!-- Zeitstrahl -->
@@ -1354,52 +1379,129 @@
             { q: "Wann starb Torjäger-Legende Gerd Müller?", y: 2021, c: "Promi-Todesfälle ab 1990" },
 
             // Skurrile Ereignisse (46 kuriose, historisch verbürgte Ereignisse)
-            { q: "Wann rückte das australische Militär im „Großen Emu-Krieg“ mit Maschinengewehren gegen flugunfähige Vögel aus?", y: 1932, c: "Skurrile Ereignisse" },
+            { q: "Wann rückte das australische Militär im „Großen Emu-Krieg“ mit Maschinengewehren gegen flugunfähige Vögel aus?", y: 1932, c: "Skurrile Ereignisse", f: "Die Emus waren zu schnell und wendig – die Vögel „gewannen“ den Einsatz." },
             { q: "Wann überrollte eine über zwei Millionen Liter große Welle aus Melasse die Straßen von Boston?", y: 1919, c: "Skurrile Ereignisse" },
-            { q: "Wann brach in Straßburg die berüchtigte „Tanzwut-Epidemie“ aus, bei der Hunderte Menschen tagelang unkontrolliert tanzten?", y: 1518, c: "Skurrile Ereignisse" },
-            { q: "Wann stürzte die NASA-Sonde „Mars Climate Orbiter“ ab, weil ein Team metrische und imperiale Einheiten verwechselte?", y: 1999, c: "Skurrile Ereignisse" },
-            { q: "Wann verkaufte der Hochstapler Victor Lustig den Pariser Eiffelturm als vermeintlichen Schrott an einen Schrotthändler?", y: 1925, c: "Skurrile Ereignisse" },
-            { q: "Wann wurde ein Teil der Asche von Pringles-Erfinder Fredric Baur nach seinem Tod in einer Pringles-Dose beigesetzt?", y: 2008, c: "Skurrile Ereignisse" },
-            { q: "Wann löste ein entlaufener Hund bei Petritschen fast einen Krieg zwischen Griechenland und Bulgarien aus?", y: 1925, c: "Skurrile Ereignisse" },
-            { q: "Wann stellte Schweden am „Dagen H“ über Nacht im ganzen Land den Straßenverkehr von Links- auf Rechtsverkehr um?", y: 1967, c: "Skurrile Ereignisse" },
-            { q: "Wann überflutete die „Londoner Bier-Flut“ nach dem Platzen riesiger Brauerei-Fässer ein ganzes Stadtviertel?", y: 1814, c: "Skurrile Ereignisse" },
-            { q: "Wann lieferte Pizza Hut die erste Pizza der Geschichte ins Weltall direkt zur Raumstation ISS?", y: 2001, c: "Skurrile Ereignisse" },
-            { q: "Wann bewies Eadweard Muybridge per Serienfotografie für eine Wette, dass ein galoppierendes Pferd kurz alle vier Hufe in der Luft hat?", y: 1878, c: "Skurrile Ereignisse" },
-            { q: "Wann gingen im Pazifik rund 28.800 gelbe Badeenten („Friendly Floatees“) über Bord und umrundeten jahrzehntelang die Weltmeere?", y: 1992, c: "Skurrile Ereignisse" },
-            { q: "Wann wählten die Einwohner von Sunol in Kalifornien einen Labrador-Rottweiler-Mischling namens Bosco zum Ehrenbürgermeister?", y: 1981, c: "Skurrile Ereignisse" },
-            { q: "Wann sprang der Schneider Franz Reichelt mit seinem selbstgenähten Fallschirmanzug vom Eiffelturm?", y: 1912, c: "Skurrile Ereignisse" },
-            { q: "Wann löste das elektronische Küken „Tamagotchi“ nach seinem Start in Japan eine weltweite Sammel- und Pflegewelle aus?", y: 1996, c: "Skurrile Ereignisse" },
-            { q: "Wann wurde die allererste SMS der Welt („Merry Christmas“) von einem Computer an ein Mobiltelefon geschickt?", y: 1992, c: "Skurrile Ereignisse" },
-            { q: "Wann kaperte ein Unbekannter in einer „Max Headroom“-Maske das laufende Fernsehsignal zweier US-Sender in Chicago?", y: 1987, c: "Skurrile Ereignisse" },
-            { q: "Wann fiel im niederländischen Leeuwarden der Weltrekord von über 4,4 Millionen Dominosteinen am „Domino Day“?", y: 2009, c: "Skurrile Ereignisse" },
-            { q: "Wann zeichneten Unterwassermikrofone im Pazifik das mysteriöse, extrem laute Geräusch „The Bloop“ auf?", y: 1997, c: "Skurrile Ereignisse" },
-            { q: "Wann verbot Singapur offiziell den Import und Verkauf von Kaugummi, um U-Bahn-Türen sauber zu halten?", y: 1992, c: "Skurrile Ereignisse" },
-            { q: "Wann löste Orson Welles mit seinem realistischen Radiohörspiel „Krieg der Welten“ über eine angebliche Mars-Invasion Aufregung aus?", y: 1938, c: "Skurrile Ereignisse" },
-            { q: "Wann lud Mitgründer Jawed Karim mit „Me at the zoo“ das allererste Video auf YouTube hoch?", y: 2005, c: "Skurrile Ereignisse" },
-            { q: "Wann fand eine Schwedin ihren 16 Jahre zuvor verlorenen Ehering im Garten wieder – festgewachsen um eine Karotte?", y: 2011, c: "Skurrile Ereignisse" },
-            { q: "Wann bangte die IT-Welt beim Silvester-Countdown vor dem „Y2K“-Jahr-2000-Computerfehler?", y: 1999, c: "Skurrile Ereignisse" },
-            { q: "Wann ließ die Stadt Cleveland beim „Balloonfest ’86“ rund 1,5 Millionen Luftballons aufsteigen und legte damit den Flughafen lahm?", y: 1986, c: "Skurrile Ereignisse" },
-            { q: "Wann ließ sich die Artistin „Zazel“ in London als erster Mensch von einer Federkanone als menschliche Kanonenkugel abfeuern?", y: 1877, c: "Skurrile Ereignisse" },
-            { q: "Wann änderte Coca-Cola seine geheime Rezeptur zu „New Coke“ – und ruderte nach massiven Kundenprotesten nach 79 Tagen zurück?", y: 1985, c: "Skurrile Ereignisse" },
-            { q: "Wann landete Pilot Chesley Sullenberger beim „Wunder vom Hudson“ einen Airbus sicher auf dem Hudson River in New York?", y: 2009, c: "Skurrile Ereignisse" },
-            { q: "Wann sprang der mysteriöse Flugzeugentführer „D. B. Cooper“ mit 200.000 Dollar Lösegeld per Fallschirm über dem US-Nordwesten ab?", y: 1971, c: "Skurrile Ereignisse" },
-            { q: "Wann entdeckte der Schiffsingenieur Richard James zufällig beim Herunterfallen einer Torsionsfeder das Kultspielzeug „Slinky“?", y: 1943, c: "Skurrile Ereignisse" },
-            { q: "Wann führte Motorola-Ingenieur Martin Cooper in New York auf offener Straße das erste Handy-Telefonat der Welt?", y: 1973, c: "Skurrile Ereignisse" },
-            { q: "Wann richteten Forscher der Universität Cambridge die erste Webcam der Welt ein – nur um den Füllstand ihrer Kaffeekanne zu prüfen?", y: 1991, c: "Skurrile Ereignisse" },
-            { q: "Wann legte der „Great Stink“ (Große Gestank) der verschmutzten Themse das britische Parlament in London lahm?", y: 1858, c: "Skurrile Ereignisse" },
-            { q: "Wann wurde der „Pet Rock“ – ein gewöhnlicher Kieselstein im Pappkarton mit Pflegeanleitung – in den USA zum Millionenseller?", y: 1975, c: "Skurrile Ereignisse" },
-            { q: "Wann startete Brownie Wise in den USA das Verkaufskonzept der legendären „Tupperware-Partys“?", y: 1948, c: "Skurrile Ereignisse" },
-            { q: "Wann verschwand Krimi-Autorin Agatha Christie für elf Tage spurlos und löste eine landesweite Suchaktion aus?", y: 1926, c: "Skurrile Ereignisse" },
-            { q: "Wann erschien das berühmte „Surgeon’s Photograph“ des angeblichen Ungeheuers von Loch Ness in der Daily Mail?", y: 1934, c: "Skurrile Ereignisse" },
-            { q: "Wann erreichte die niederländische „Tulpenmanie“, bei der einzelne Tulpenzwiebeln so viel kosteten wie ein Haus, ihren Höhepunkt?", y: 1637, c: "Skurrile Ereignisse" },
-            { q: "Wann absolvierten Mitglieder des Oxford Dangerous Sports Club von der Clifton Suspension Bridge den ersten modernen Bungee-Sprung?", y: 1979, c: "Skurrile Ereignisse" },
-            { q: "Wann wurden alle 33 verschütteten Bergleute nach 69 Tagen unter Tage in der chilenischen Mine San José lebend gerettet?", y: 2010, c: "Skurrile Ereignisse" },
-            { q: "Wann erfanden Alfred Fielding und Marc Chavannes die Luftpolsterfolie („Bubble Wrap“) – ursprünglich gedacht als strukturierte 3D-Tapete?", y: 1957, c: "Skurrile Ereignisse" },
-            { q: "Wann zogen die italienischen Stadtstaaten Modena und Bologna im „Krieg um den Eimer“ gegeneinander in die Schlacht?", y: 1325, c: "Skurrile Ereignisse" },
-            { q: "Wann verfolgten weltweit rund 600 Millionen Menschen live vor den Fernsehern die erste Mondlandung?", y: 1969, c: "Skurrile Ereignisse" },
-            { q: "Wann schütteten sich Millionen Menschen weltweit bei der „Ice Bucket Challenge“ für den guten Zweck Eiswasser über den Kopf?", y: 2014, c: "Skurrile Ereignisse" },
-            { q: "Wann rief ein satirischer Facebook-Event unter dem Motto „Storm Area 51“ Millionen Nutzer dazu auf, die geheime US-Militärbasis zu stürmen?", y: 2019, c: "Skurrile Ereignisse" },
-            { q: "Wann erklärten der australische Prinz Leonard und seine Frau ihre Weizenfarm kurzerhand zum unabhängigen Kleinstaat „Hutt River Province“?", y: 1970, c: "Skurrile Ereignisse" }
+            { q: "Wann erklärten der australische Prinz Leonard und seine Frau ihre Weizenfarm kurzerhand zum unabhängigen Kleinstaat „Hutt River Province“?", y: 1970, c: "Skurrile Ereignisse" },
+
+            // 🏥 Medizin
+            { q: "Wann entwickelte Edward Jenner den ersten Impfstoff gegen Pocken?", y: 1796, c: "Medizin", f: "Er nutzte Kuhpocken als Schutz – daher stammt auch das Wort ‚Vakzin‘ (lat. vacca = Kuh)." },
+            { q: "Wann entdeckte Wilhelm Conrad Röntgen die nach ihm benannten Strahlen?", y: 1895, c: "Medizin", f: "Das erste berühmte Röntgenbild zeigte die Hand seiner Frau Anna Bertha samt Ehering." },
+            { q: "Wann entdeckte Karl Landsteiner die menschlichen Blutgruppen A, B und 0?", y: 1901, c: "Medizin", f: "Dies machte sichere Bluttransfusionen überhaupt erst möglich." },
+            { q: "Wann wurde erstmals Insulin zur Behandlung von Diabetes bei einem Menschen eingesetzt?", y: 1922, c: "Medizin" },
+            { q: "Wann entdeckte Alexander Fleming durch Zufall das Antibiotikum Penicillin?", y: 1928, c: "Medizin", f: "Ein Schimmelpilz hatte Bakterien in einer vergessenen Petrischale abgetötet." },
+            { q: "Wann entschlüsselten James Watson und Francis Crick die Doppelhelix-Struktur der DNA?", y: 1953, c: "Medizin", f: "Entscheidende Röntgenbeugungsbilder stammten von Rosalind Franklin." },
+            { q: "Wann stellte Jonas Salk den ersten wirksamen Impfstoff gegen Polio (Kinderlähmung) vor?", y: 1955, c: "Medizin" },
+            { q: "Wann wurde die erste Antibabypille in den USA zugelassen?", y: 1960, c: "Medizin" },
+            { q: "Wann gelang Christiaan Barnard in Kapstadt die erste erfolgreiche Herztransplantation?", y: 1967, c: "Medizin" },
+            { q: "Wann wurde mit Louise Brown das erste „Retortenbaby“ (IVF) geboren?", y: 1978, c: "Medizin" },
+            { q: "Wann erklärte die WHO die Pocken offiziell für weltweit ausgerottet?", y: 1980, c: "Medizin" },
+            { q: "Wann isolierte ein Team um Luc Montagnier erstmals das HI-Virus?", y: 1983, c: "Medizin" },
+            { q: "Wann wurde das Humangenomprojekt (Entschlüsselung des menschlichen Erbguts) weitgehend abgeschlossen?", y: 2003, c: "Medizin" },
+            { q: "Wann erhielt Robert Koch den Nobelpreis für seine Tuberkulose-Forschung?", y: 1905, c: "Medizin" },
+            { q: "Wann wurde in den USA erstmals eine erfolgreiche Nierentransplantation durchgeführt?", y: 1954, c: "Medizin" },
+            { q: "Wann erfand Willem Einthoven den Elektrokardiographen (EKG) zur Herzstrommessung?", y: 1903, c: "Medizin" },
+            { q: "Wann wurde die Magnetresonanztomographie (MRT) erstmals zur Diagnose beim Menschen eingesetzt?", y: 1977, c: "Medizin" },
+            { q: "Wann erhielten Emmanuelle Charpentier und Jennifer Doudna den Nobelpreis für die Genschere CRISPR/Cas9?", y: 2020, c: "Medizin" },
+            { q: "Wann wurden die ersten mRNA-Impfstoffe gegen COVID-19 weltweit zugelassen?", y: 2020, c: "Medizin" },
+            { q: "Wann erfand René Laennec in Paris das erste Stethoskop?", y: 1816, c: "Medizin" },
+            { q: "Wann wurde erstmals Äther als Narkosemittel bei einer öffentlichen Operation in Boston eingesetzt?", y: 1846, c: "Medizin" },
+            { q: "Wann entdeckte Felix Hoffmann bei Bayer die Acetylsalicylsäure (Aspirin) in stabiler Form?", y: 1897, c: "Medizin" },
+
+            // 🚗 Automobil
+            { q: "Wann meldete Carl Benz den ersten Patent-Motorwagen als Automobil an?", y: 1886, c: "Automobil", f: "Die berühmte Überlandfahrt von Bertha Benz folgte zwei Jahre später 1888." },
+            { q: "Wann brachte Henry Ford das legendäre „Model T“ (Tin Lizzy) auf den Markt?", y: 1908, c: "Automobil", f: "Dank Fließbandfertigung wurde das Auto für die breite Masse bezahlbar." },
+            { q: "Wann wurde die erste öffentliche Autobahn Deutschlands (die heutige A 555 zwischen Köln und Bonn) eröffnet?", y: 1932, c: "Automobil" },
+            { q: "Wann rollte der erste Prototyp des VW Käfer (damals KdF-Wagen) offiziell über die Straßen?", y: 1938, c: "Automobil" },
+            { q: "Wann gründete Enzo Ferrari die Scuderia Ferrari als eigenständigen Sportwagenhersteller?", y: 1947, c: "Automobil" },
+            { q: "Wann stellte Citroën auf dem Pariser Autosalon die revolutionäre DS („Die Göttin“) vor?", y: 1955, c: "Automobil" },
+            { q: "Wann führte Volvo-Ingenieur Nils Bohlin den modernen Dreipunkt-Sicherheitsgurt in Serie ein?", y: 1959, c: "Automobil", f: "Volvo gab das Patent kostenlos frei, um weltweit Leben zu retten." },
+            { q: "Wann feierte der legendäre Porsche 911 (damals noch als 901) auf der IAA Premiere?", y: 1963, c: "Automobil" },
+            { q: "Wann erschien die erste Generation des Ford Mustang?", y: 1964, c: "Automobil" },
+            { q: "Wann lief der allererste VW Golf vom Band?", y: 1974, c: "Automobil" },
+            { q: "Wann stellte Mercedes-Benz als erster Serienhersteller das elektronische Antiblockiersystem (ABS) vor?", y: 1978, c: "Automobil" },
+            { q: "Wann führte die erste Generation des Mercedes-Benz S-Klasse (W126) den Fahrer-Airbag in Serie ein?", y: 1981, c: "Automobil" },
+            { q: "Wann brach die japanische Marke Toyota mit dem Prius die Ära der Serien-Hybridautos an?", y: 1997, c: "Automobil" },
+            { q: "Wann wurde der erste MINI unter BMW-Regie auf den Markt gebracht?", y: 2001, c: "Automobil" },
+            { q: "Wann stellte Tesla den elektrischen Roadster als sein erstes Serienfahrzeug vor?", y: 2008, c: "Automobil" },
+            { q: "Wann kam das Tesla Model S auf den Markt?", y: 2012, c: "Automobil" },
+            { q: "Wann wurde die Anschnallpflicht auf den Vordersitzen in der Bundesrepublik Deutschland eingeführt?", y: 1976, c: "Automobil" },
+            { q: "Wann wurde in Deutschland der 1. Mai als Feiertag... Nein: Wann wurde das berühmte ‚H-Kennzeichen‘ für Oldtimer in Deutschland eingeführt?", y: 1997, c: "Automobil" },
+            { q: "Wann erschien die erste Generation des Audi quattro mit permanentem Allradantrieb?", y: 1980, c: "Automobil" },
+            { q: "Wann lief der letzte VW Käfer im mexikanischen Puebla vom Band?", y: 2003, c: "Automobil" },
+            { q: "Wann wurde die erste Generation des Fiat 500 („Cinquecento“) vorgestellt?", y: 1957, c: "Automobil" },
+            { q: "Wann erreichte der Bugatti Veyron als erstes Serienauto über 400 km/h?", y: 2005, c: "Automobil" },
+
+            // 🌟 Internationale Stars
+            { q: "Wann traten die Beatles erstmals in der US-amerikanischen „Ed Sullivan Show“ auf?", y: 1964, c: "Internationale Stars", f: "Rund 73 Millionen US-Zuschauer sahen zu – der Beginn der ‚British Invasion‘." },
+            { q: "Wann präsentierte Michael Jackson im TV-Special „Motown 25“ erstmals seinen berühmten Moonwalk?", y: 1983, c: "Internationale Stars" },
+            { q: "Wann startete Elvis Presley mit „That’s All Right“ seine professionelle Musikkarriere?", y: 1954, c: "Internationale Stars" },
+            { q: "Wann erschien Madonnas Welthit „Like a Virgin“?", y: 1984, c: "Internationale Stars" },
+            { q: "Wann feierte Beyoncé mit ihrem Album „Lemonade“ weltweite Kritiker- und Charterfolge?", y: 2016, c: "Internationale Stars" },
+            { q: "Wann veröffentlichte Taylor Swift ihr Debütalbum?", y: 2006, c: "Internationale Stars" },
+            { q: "Wann gewann Leonardo DiCaprio für „The Revenant“ endlich seinen ersten Oscar als bester Hauptdarsteller?", y: 2016, c: "Internationale Stars" },
+            { q: "Wann wurde Marilyn Monroe mit der legendären U-Bahn-Schacht-Szene aus „Das verflixte 7. Jahr“ zur Ikone?", y: 1955, c: "Internationale Stars" },
+            { q: "Wann veröffentlichte Whitney Houston ihren Mega-Hit „I Will Always Love You“ (Bodyguard)?", y: 1992, c: "Internationale Stars" },
+            { q: "Wann erschien Rihannas Welthit „Umbrella“?", y: 2007, c: "Internationale Stars" },
+            { q: "Wann erschien Justin Biebers Durchbruchs-Hit „Baby“?", y: 2010, c: "Internationale Stars" },
+            { q: "Wann wurde Lady Gaga mit „Poker Face“ und „Just Dance“ weltweit zum Superstar?", y: 2008, c: "Internationale Stars" },
+            { q: "Wann veröffentlichte Billie Eilish ihr gefeiertes Debütalbum „When We All Fall Asleep, Where Do We Go?“?", y: 2019, c: "Internationale Stars" },
+            { q: "Wann gewann Brad Pitt für „Once Upon a Time in Hollywood“ seinen ersten Oscar als Schauspieler?", y: 2020, c: "Internationale Stars" },
+            { q: "Wann spielte Arnold Schwarzenegger erstmals die Rolle des „Terminator“?", y: 1984, c: "Internationale Stars" },
+            { q: "Wann gab Freddie Mercury mit Queen das legendäre 20-Minuten-Konzert bei „Live Aid“?", y: 1985, c: "Internationale Stars" },
+            { q: "Wann erschien Britney Spears’ Debüt-Hit „…Baby One More Time“?", y: 1998, c: "Internationale Stars" },
+            { q: "Wann veröffentlichte Eminem seinen Oscar-prämierten Hit „Lose Yourself“?", y: 2002, c: "Internationale Stars" },
+            { q: "Wann erschien der erste Teil von „Fluch der Karibik“ mit Johnny Depp als Jack Sparrow?", y: 2003, c: "Internationale Stars" },
+            { q: "Wann erschien Shakiras WM-Hymne „Waka Waka“?", y: 2010, c: "Internationale Stars" },
+            { q: "Wann feierte Tom Cruise in „Top Gun“ seinen weltweiten Kino-Durchbruch?", y: 1986, c: "Internationale Stars" },
+            { q: "Wann wurde Elton John von Queen Elizabeth II. zum Ritter geschlagen?", y: 1998, c: "Internationale Stars" },
+
+            // 💡 Erfindungen
+            { q: "Wann erfand Johannes Gutenberg in Mainz den Buchdruck mit beweglichen Metalllettern?", y: 1450, c: "Erfindungen" },
+            { q: "Wann erhielt Alexander Graham Bell das US-Patent auf das Telefon?", y: 1876, c: "Erfindungen" },
+            { q: "Wann meldete Thomas Alva Edison seine alltagstaugliche Glühbirne zum Patent an?", y: 1879, c: "Erfindungen" },
+            { q: "Wann erfand James Watt die entscheidend verbesserte Dampfmaschine?", y: 1769, c: "Erfindungen" },
+            { q: "Wann erfand Levi Strauss gemeinsam mit Jacob Davis die genietete Jeans?", y: 1873, c: "Erfindungen" },
+            { q: "Wann erfand Nikola Tesla den Wechselstrom-Induktionsmotor (Patent)?", y: 1888, c: "Erfindungen" },
+            { q: "Wann erfanden die Brüder Lumière den Kinematographen und führten erste Filme vor?", y: 1895, c: "Erfindungen" },
+            { q: "Wann erhielt Gideon Sundbäck das Patent auf den modernen Reißverschluss?", y: 1913, c: "Erfindungen" },
+            { q: "Wann erfand John Logie Baird ein funktionierendes mechanisches Fernsehsystem?", y: 1925, c: "Erfindungen" },
+            { q: "Wann entwickelte Konrad Zuse mit der Z3 den ersten vollautomatischen, programmierbaren Computer?", y: 1941, c: "Erfindungen" },
+            { q: "Wann wurde der erste Transistor in den Bell Labs erfunden?", y: 1947, c: "Erfindungen" },
+            { q: "Wann meldete George de Mestral den Klettverschluss (Velcro) zum Patent an?", y: 1955, c: "Erfindungen" },
+            { q: "Wann stellte Douglas Engelbart die erste Computermaus öffentlich vor?", y: 1968, c: "Erfindungen", f: "Sie bestand damals noch aus einem kleinen Holzgehäuse mit zwei Metallrädern." },
+            { q: "Wann verschickte Ray Tomlinson die allererste E-Mail mit dem @-Zeichen?", y: 1971, c: "Erfindungen" },
+            { q: "Wann erfand Martin Cooper bei Motorola das erste tragbare Mobiltelefon?", y: 1973, c: "Erfindungen" },
+            { q: "Wann stellte Sony die erste CD (Compact Disc) gemeinsam mit Philips vor?", y: 1982, c: "Erfindungen" },
+            { q: "Wann startete Tim Berners-Lee das World Wide Web (WWW) am CERN?", y: 1991, c: "Erfindungen" },
+            { q: "Wann erfand der Brite Percy Shaw das Katzenauge (Straßenreflektor)?", y: 1934, c: "Erfindungen" },
+            { q: "Wann ließ sich Melitta Bentz in Dresden den Kaffeefilter aus Papier patentieren?", y: 1908, c: "Erfindungen" },
+            { q: "Wann wurde der erste Mikrowellenherd („Radarange“) für Großküchen patentiert?", y: 1947, c: "Erfindungen" },
+            { q: "Wann stellte Apple das erste iPad vor?", y: 2010, c: "Erfindungen" },
+            { q: "Wann erfand László Bíró den modernen Kugelschreiber (Patent)?", y: 1938, c: "Erfindungen" },
+
+            // 🏛️ Meilensteine der Menschheitsgeschichte
+            { q: "Wann wurde die Große Pyramide von Gizeh (Cheops-Pyramide) in Ägypten etwa vollendet?", y: -2560, c: "Meilensteine der Menschheitsgeschichte", f: "Gib bei historischen Daten vor Christus einfach die Jahreszahl mit Minus ein – hier -2560." },
+            { q: "Wann wurde das Rad in Mesopotamien ungefähr erfunden?", y: -3500, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann schuf Kaiser Augustus das Römische Kaiserreich?", y: -27, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann wurde das Kolosseum in Rom feierlich eröffnet?", y: 80, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann entstand die Magna Carta als Grundstein moderner Verfassungen in England?", y: 1215, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann überquerte Christoph Kolumbus den Atlantik und erreichte Amerika?", y: 1492, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann veröffentlichte Nicolaus Kopernikus sein heliozentrisches Weltbild?", y: 1543, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann veröffentlichte Isaac Newton sein Hauptwerk „Principia“ über die Schwerkraft?", y: 1687, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann wurde die Unabhängigkeitserklärung der Vereinigten Staaten unterzeichnet?", y: 1776, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann begann mit dem Sturm auf die Bastille die Französische Revolution?", y: 1789, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann veröffentlichte Charles Darwin „Über die Entstehung der Arten“?", y: 1859, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann schaffte Abraham Lincoln die Sklaverei in den USA durch den 13. Verfassungszusatz ab?", y: 1865, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann gelang den Brüdern Wright der erste kontrollierte Motorflug?", y: 1903, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann veröffentlichte Albert Einstein seine Allgemeine Relativitätstheorie?", y: 1915, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann wurden die Vereinten Nationen (UNO) nach dem Zweiten Weltkrieg gegründet?", y: 1945, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann verabschiedete die UN-Generalversammlung die Allgemeine Erklärung der Menschenrechte?", y: 1948, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann flog Juri Gagarin als erster Mensch ins Weltall?", y: 1961, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann betrat Neil Armstrong als erster Mensch den Mond?", y: 1969, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann fiel die Berliner Mauer als Symbol für das Ende des Kalten Krieges?", y: 1989, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann wurde das Pariser Klimaabkommen von fast 200 Staaten verabschiedet?", y: 2015, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann wurde das allererste Bild eines Schwarzen Lochs (M87*) veröffentlicht?", y: 2019, c: "Meilensteine der Menschheitsgeschichte" },
+            { q: "Wann erreichte die Weltbevölkerung laut UNO erstmals die Marke von 8 Milliarden Menschen?", y: 2022, c: "Meilensteine der Menschheitsgeschichte" }
         ];
 
         const ALL_CATEGORIES = Array.from(new Set(QUESTIONS_DB.map(item => item.c)));
@@ -1412,7 +1514,12 @@
             'Sport & Rekorde': '🏆',
             'Wissenschaft & Technik': '🚀',
             'Promi-Todesfälle ab 1990': '🕯️',
-            'Skurrile Ereignisse': '🤪'
+            'Skurrile Ereignisse': '🤪',
+            'Medizin': '🏥',
+            'Automobil': '🚗',
+            'Internationale Stars': '🌟',
+            'Erfindungen': '💡',
+            'Meilensteine der Menschheitsgeschichte': '🏛️'
         };
 
         const PLAYER_COLORS = [
@@ -1429,6 +1536,8 @@
         const LOCAL_DIRECTORY_KEY = 'anno_public_rooms_v3';
         const LOCAL_ROOM_PREFIX = 'anno_room_state_v3_';
         const LOCAL_ACTION_PREFIX = 'anno_room_action_v3_';
+        const ACTIVE_SESSION_KEY = 'anno_active_session_v1';
+        const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 Stunden
 
         // =============================================================
         // 5. HAUPT-APP LOGIK (ZERO-BLOCKING, DEFENSIVE INITIALIZATION)
@@ -1497,6 +1606,187 @@
                 this.renderLocalPlayersSetup();
                 this.initDirectorySync();
                 this.checkUrlInviteParam();
+                this.checkSavedSessionBanner();
+            },
+
+            // =========================================================
+            // SESSION-PERSISTENZ & RECONNECT (localStorage)
+            // =========================================================
+            saveActiveSession(role) {
+                try {
+                    const effectiveRole = role || (this.mode === 'online-host' ? 'host' : (this.mode === 'online-guest' ? 'guest' : null));
+                    if (!effectiveRole || !this.roomCode) return;
+
+                    const base = {
+                        role: effectiveRole,
+                        roomCode: this.roomCode,
+                        roomName: this.roomName || (this.roomData && this.roomData.roomName) || this.roomCode,
+                        roomPassword: this.roomPassword || '',
+                        playerName: this.myPlayerName || '',
+                        playerId: this.myPlayerId,
+                        timestamp: Date.now()
+                    };
+
+                    if (effectiveRole === 'host' && this.roomData) {
+                        const playersObj = this.roomData.players || {};
+                        const scoresObj = {};
+                        Object.values(playersObj).forEach(p => {
+                            if (p && p.id) scoresObj[p.id] = p.score || 0;
+                        });
+                        base.players = playersObj;
+                        base.scores = scoresObj;
+                        base.round = this.roomData.round || 1;
+                        base.phase = this.roomData.status || 'lobby';
+                        base.currentQuestion = this.roomData.currentQuestion || null;
+                        base.guesses = this.roomData.guesses || {};
+                        base.usedIndices = Array.isArray(this.questionDeck) ? this.questionDeck.map(q => q.q) : [];
+                        base.settings = {
+                            targetScore: this.roomData.targetScore || this.targetScore,
+                            bullseyeBonus: this.roomData.bullseyeBonus !== undefined ? this.roomData.bullseyeBonus : this.bullseyeBonus,
+                            selectedCategories: [...this.selectedCategories]
+                        };
+                    }
+
+                    localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(base));
+                } catch (e) {
+                    console.warn('Session konnte nicht gespeichert werden:', e);
+                }
+            },
+
+            getSavedSession() {
+                try {
+                    const raw = localStorage.getItem(ACTIVE_SESSION_KEY);
+                    if (!raw) return null;
+                    const data = JSON.parse(raw);
+                    if (!data || !data.roomCode || !data.role || !data.timestamp) return null;
+                    if (Date.now() - data.timestamp > SESSION_MAX_AGE_MS) {
+                        localStorage.removeItem(ACTIVE_SESSION_KEY);
+                        return null;
+                    }
+                    return data;
+                } catch (e) {
+                    return null;
+                }
+            },
+
+            clearActiveSession() {
+                try {
+                    localStorage.removeItem(ACTIVE_SESSION_KEY);
+                } catch (e) {}
+                const banner = document.getElementById('reconnect-banner');
+                if (banner) banner.classList.add('hidden');
+            },
+
+            checkSavedSessionBanner() {
+                const session = this.getSavedSession();
+                const banner = document.getElementById('reconnect-banner');
+                const textEl = document.getElementById('reconnect-banner-text');
+                const btnLabel = document.getElementById('btn-reconnect-label');
+                if (!banner || !textEl || !btnLabel) return;
+
+                if (!session) {
+                    banner.classList.add('hidden');
+                    return;
+                }
+
+                const roomLabel = session.roomName && session.roomName !== session.roomCode
+                    ? `${session.roomName} (${session.roomCode})`
+                    : session.roomCode;
+                const roleTag = session.role === 'host' ? 'Host' : 'Spieler';
+                textEl.innerHTML = `Raum <span class="text-amber-300">${this.escapeHtml(roomLabel)}</span> als <span class="text-cyan-300">${this.escapeHtml(session.playerName || roleTag)}</span>`;
+                btnLabel.textContent = session.role === 'host' ? 'Raum wiederherstellen' : 'Wieder beitreten';
+                banner.classList.remove('hidden');
+            },
+
+            discardSavedSession() {
+                SoundEngine.playClick();
+                this.clearActiveSession();
+                this.showToast('Gespeicherte Sitzung verworfen.', 'info');
+            },
+
+            reconnectSavedSession() {
+                const session = this.getSavedSession();
+                if (!session) {
+                    this.checkSavedSessionBanner();
+                    return;
+                }
+                SoundEngine.init();
+                SoundEngine.playClick();
+
+                if (session.playerId) {
+                    this.myPlayerId = session.playerId;
+                }
+                this.myPlayerName = session.playerName || 'Spieler';
+                this.roomCode = session.roomCode;
+                this.roomName = session.roomName || session.roomCode;
+                this.roomPassword = session.roomPassword || '';
+
+                if (session.role === 'host') {
+                    this.restoreHostSession(session);
+                } else {
+                    this.mode = 'online-guest';
+                    const codeInput = document.getElementById('join-room-code-input');
+                    const nameInput = document.getElementById('join-player-name-input');
+                    const pwdInput = document.getElementById('join-room-password-input');
+                    if (codeInput) codeInput.value = session.roomCode;
+                    if (nameInput) nameInput.value = this.myPlayerName;
+                    if (pwdInput) pwdInput.value = this.roomPassword;
+                    this.switchScreen('screen-join');
+                    this.joinOnlineRoom();
+                }
+            },
+
+            restoreHostSession(session) {
+                this.cleanupNetworkConnections();
+                this.mode = 'online-host';
+
+                if (session.settings) {
+                    if (typeof session.settings.targetScore === 'number') this.targetScore = session.settings.targetScore;
+                    if (typeof session.settings.bullseyeBonus === 'boolean') this.bullseyeBonus = session.settings.bullseyeBonus;
+                    if (Array.isArray(session.settings.selectedCategories) && session.settings.selectedCategories.length > 0) {
+                        this.selectedCategories = session.settings.selectedCategories;
+                    }
+                }
+
+                // Fragen-Deck wiederherstellen
+                if (Array.isArray(session.usedIndices) && session.usedIndices.length > 0) {
+                    const remainingSet = new Set(session.usedIndices);
+                    this.questionDeck = QUESTIONS_DB.filter(q => remainingSet.has(q.q));
+                } else {
+                    this.questionDeck = this.buildQuestionDeck();
+                }
+
+                const restoredRoom = {
+                    code: session.roomCode,
+                    roomName: session.roomName || session.roomCode,
+                    password: session.roomPassword || '',
+                    hasPassword: Boolean(session.roomPassword),
+                    hostId: this.myPlayerId,
+                    status: session.phase || 'lobby',
+                    targetScore: this.targetScore,
+                    bullseyeBonus: this.bullseyeBonus,
+                    round: session.round || 1,
+                    currentQuestion: session.currentQuestion || null,
+                    players: session.players || {
+                        [this.myPlayerId]: {
+                            id: this.myPlayerId,
+                            name: this.myPlayerName || 'Spielleiter',
+                            score: 0,
+                            bullseyes: 0,
+                            totalDiff: 0,
+                            online: true,
+                            joinedAt: Date.now()
+                        }
+                    },
+                    guesses: session.guesses || {},
+                    updatedAt: Date.now()
+                };
+
+                this.lastRenderedQrUrl = null;
+                this.setHeaderRoomBadge(restoredRoom.code, 'Wiederhergestellt');
+                this.hostCommitRoomState(restoredRoom);
+                this.setupHostTransport(restoredRoom.code);
+                this.showToast(`Raum „${restoredRoom.roomName}“ (${restoredRoom.code}) wiederhergestellt!`, 'success');
             },
 
             bindAllEvents() {
@@ -1527,9 +1817,11 @@
                 on('join-room-password-input', 'keydown', (e) => { if (e.key === 'Enter') this.joinOnlineRoom(); });
 
                 window.addEventListener('beforeunload', () => {
+                    // Session bewusst NICHT löschen, damit Reconnect nach versehentlichem Neuladen funktioniert!
                     if (this.mode === 'online-host' && this.roomCode) {
-                        this.unregisterPublicRoom(this.roomCode);
-                        try { localStorage.removeItem(LOCAL_ROOM_PREFIX + this.roomCode); } catch (e) {}
+                        this.saveActiveSession('host');
+                    } else if (this.mode === 'online-guest' && this.roomCode) {
+                        this.saveActiveSession('guest');
                     }
                 });
             },
@@ -1572,6 +1864,9 @@
 
             goHome() {
                 SoundEngine.playClick();
+                if (this.mode === 'online-host' || this.mode === 'online-guest') {
+                    this.clearActiveSession();
+                }
                 this.cleanupNetworkConnections();
                 this.roomCode = null;
                 this.roomData = null;
@@ -1581,6 +1876,7 @@
                     badge.classList.add('hidden');
                     badge.classList.remove('flex');
                 }
+                this.checkSavedSessionBanner();
                 this.switchScreen('screen-home');
             },
 
@@ -1899,9 +2195,9 @@
             submitSecretGuess() {
                 const input = document.getElementById('secret-year-input');
                 const val = parseInt(input.value, 10);
-                if (isNaN(val) || val < 1 || val > 2100) {
+                if (isNaN(val) || val < -10000 || val > 2100) {
                     SoundEngine.playError();
-                    this.showToast('Bitte gib eine gültige Jahreszahl ein (z. B. 1995)!', 'error');
+                    this.showToast('Bitte gib eine gültige Jahreszahl ein (z. B. 1995 oder -2560)!', 'error');
                     input.focus();
                     return;
                 }
@@ -1944,7 +2240,7 @@
                 inputs.forEach(inp => {
                     const pid = inp.getAttribute('data-player-id');
                     const val = parseInt(inp.value, 10);
-                    if (isNaN(val) || val < 1 || val > 2100) {
+                    if (isNaN(val) || val < -10000 || val > 2100) {
                         allValid = false;
                         inp.classList.add('border-rose-500');
                     } else {
@@ -1969,7 +2265,7 @@
                 const input = document.getElementById(inputId);
                 if (!input) return;
                 const current = parseInt(input.value, 10) || 2000;
-                input.value = Math.max(1, Math.min(2100, current + delta));
+                input.value = Math.max(-10000, Math.min(2100, current + delta));
             },
 
             setYearInput(inputId, year) {
@@ -2480,6 +2776,7 @@
                 }
 
                 this.publishPublicRoomMetadata(updatedRoom);
+                this.saveActiveSession('host');
             },
 
             handleHostIncomingAction(msg, sourceConn) {
@@ -2510,7 +2807,17 @@
                     }
 
                     const existingPlayers = this.roomData.players || {};
-                    if (Object.keys(existingPlayers).length >= 12 && !existingPlayers[p.id]) {
+                    const normalizedIncomingName = String(p.name || '').trim().toLowerCase();
+
+                    // Reconnect-Prüfung: Gleiche playerId ODER gleicher normalisierter Name?
+                    let existingKey = existingPlayers[p.id] ? p.id : null;
+                    if (!existingKey && normalizedIncomingName) {
+                        existingKey = Object.keys(existingPlayers).find(k =>
+                            String(existingPlayers[k]?.name || '').trim().toLowerCase() === normalizedIncomingName
+                        ) || null;
+                    }
+
+                    if (!existingKey && Object.keys(existingPlayers).length >= 12) {
                         const fullErr = { type: 'JOIN_REJECTED', reason: 'ROOM_FULL', message: 'Dieser Raum ist leider schon voll.', targetPlayerId: p.id };
                         if (sourceConn && sourceConn.open) {
                             try {
@@ -2521,15 +2828,18 @@
                         return;
                     }
 
+                    const targetId = existingKey || p.id;
+                    const prevPlayer = existingKey ? existingPlayers[existingKey] : null;
                     const nextPlayers = {
                         ...existingPlayers,
-                        [p.id]: {
-                            id: p.id,
-                            name: p.name || 'Mitspieler',
-                            score: existingPlayers[p.id]?.score || 0,
-                            bullseyes: existingPlayers[p.id]?.bullseyes || 0,
-                            totalDiff: existingPlayers[p.id]?.totalDiff || 0,
-                            joinedAt: existingPlayers[p.id]?.joinedAt || Date.now()
+                        [targetId]: {
+                            id: targetId,
+                            name: p.name || (prevPlayer && prevPlayer.name) || 'Mitspieler',
+                            score: prevPlayer ? (prevPlayer.score || 0) : 0,
+                            bullseyes: prevPlayer ? (prevPlayer.bullseyes || 0) : 0,
+                            totalDiff: prevPlayer ? (prevPlayer.totalDiff || 0) : 0,
+                            online: true,
+                            joinedAt: prevPlayer ? (prevPlayer.joinedAt || Date.now()) : Date.now()
                         }
                     };
 
@@ -2540,7 +2850,12 @@
 
                     if (sourceConn && sourceConn.open) {
                         try {
-                            sourceConn.send({ type: 'JOIN_ACCEPTED', room: this.sanitizeRoomForBroadcast(updatedRoom) });
+                            sourceConn.send({
+                                type: 'JOIN_ACCEPTED',
+                                assignedPlayerId: targetId,
+                                reconnected: Boolean(prevPlayer),
+                                room: this.sanitizeRoomForBroadcast(updatedRoom)
+                            });
                         } catch (e) {}
                     }
 
@@ -2781,7 +3096,7 @@
                             finish({ status: 'rejected', message: data.message || 'Falsches Raum-Passwort!' });
                         } else if ((data.type === 'JOIN_ACCEPTED' || data.type === 'ROOM_STATE') && data.room) {
                             clearTimeout(timer);
-                            finish({ status: 'connected', conn, room: data.room });
+                            finish({ status: 'connected', conn, room: data.room, assignedPlayerId: data.assignedPlayerId, reconnected: data.reconnected });
                         }
                     });
 
@@ -2830,6 +3145,7 @@
 
                 let connected = false;
                 let rejectedReason = null;
+                let wasReconnected = false;
 
                 const joinAction = {
                     type: 'JOIN_REQUEST',
@@ -2846,6 +3162,8 @@
                                 if ((event.data?.type === 'JOIN_REJECTED' || event.data?.type === 'JOIN_ERROR') && event.data.targetPlayerId === this.myPlayerId) {
                                     rejectedReason = event.data.message || 'Falsches Raum-Passwort!';
                                 } else if ((event.data?.type === 'JOIN_ACCEPTED' || event.data?.type === 'ROOM_STATE') && event.data.room) {
+                                    if (event.data.assignedPlayerId) this.myPlayerId = event.data.assignedPlayerId;
+                                    if (event.data.reconnected) wasReconnected = true;
                                     this.roomData = event.data.room;
                                     this.roomCode = event.data.room.code;
                                     this.roomName = event.data.room.roomName || event.data.room.code;
@@ -2896,6 +3214,8 @@
                                     }
                                     if (outcome.status === 'connected' && outcome.room) {
                                         this.guestConnection = outcome.conn;
+                                        if (outcome.assignedPlayerId) this.myPlayerId = outcome.assignedPlayerId;
+                                        if (outcome.reconnected) wasReconnected = true;
                                         this.roomData = outcome.room;
                                         this.roomCode = outcome.room.code;
                                         this.roomName = outcome.room.roomName || outcome.room.code;
@@ -2932,11 +3252,18 @@
                     const actualCode = this.roomData?.code || fullCode;
                     this.roomCode = actualCode;
                     this.roomName = this.roomData?.roomName || this.roomName || actualCode;
+                    this.roomPassword = enteredPassword;
+                    this.saveActiveSession('guest');
                     this.setHeaderRoomBadge(actualCode, 'Verbunden');
                     this.setLobbyNetworkBadge('Verbunden mit Spielleiter', 'emerald');
                     this.syncOnlineUI();
                     SoundEngine.playLockIn();
-                    this.showToast(`Eingeloggt in „${this.roomName}“!`, 'success');
+                    this.showToast(
+                        wasReconnected
+                            ? `Willkommen zurück in „${this.roomName}“! Dein Punktestand wurde wiederhergestellt.`
+                            : `Eingeloggt in „${this.roomName}“!`,
+                        'success'
+                    );
                 } else {
                     this.cleanupNetworkConnections();
                     SoundEngine.playError();
@@ -3090,7 +3417,7 @@
             submitOnlineGuess() {
                 const input = document.getElementById('online-year-input');
                 const val = parseInt(input.value, 10);
-                if (isNaN(val) || val < 1 || val > 2100) {
+                if (isNaN(val) || val < -10000 || val > 2100) {
                     SoundEngine.playError();
                     this.showToast('Bitte gib eine gültige Jahreszahl ein!', 'error');
                     return;
@@ -3327,11 +3654,21 @@
                 document.getElementById('reveal-target-goal').textContent = this.targetScore;
 
                 const winnerAnn = document.getElementById('reveal-winner-announcement');
+                const factBox = document.getElementById('reveal-fact-box');
                 const timelineCard = document.getElementById('reveal-timeline-card');
                 const leaderboardCard = document.getElementById('reveal-leaderboard-card');
                 const nextControls = document.getElementById('reveal-next-controls');
 
                 winnerAnn.classList.add('opacity-0');
+                if (factBox) {
+                    if (question.f) {
+                        factBox.textContent = `💡 ${question.f}`;
+                        factBox.classList.remove('hidden');
+                    } else {
+                        factBox.classList.add('hidden');
+                        factBox.textContent = '';
+                    }
+                }
                 timelineCard.classList.add('opacity-0');
                 leaderboardCard.classList.add('opacity-0');
                 nextControls.classList.add('opacity-0');
